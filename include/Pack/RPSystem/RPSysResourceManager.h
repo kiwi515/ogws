@@ -2,8 +2,8 @@
 #define RP_SYSTEM_RESOURCE_MANAGER_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAssert.h>
 #include <Pack/RPSingleton.h>
-#include <Pack/RPSports/RPSportsCommon/RPSportsAppMiiManager.h>
 #include <Pack/RPSystem/RPSysSceneCreator.h>
 
 #include <egg/core.h>
@@ -23,22 +23,15 @@ typedef int RPSysMultiHandle;
 // Forward declarations
 class RPSysFile;
 
+#if defined(PACK_SPORTS)
+class RPSportsAppMiiManager;
+#endif
+
 /**
  * @brief Resource cache manager
  */
 class RPSysResourceManager {
     RP_SINGLETON_DECL(RPSysResourceManager);
-
-public:
-    /**
-     * @brief Resource list type
-     */
-    enum EList {
-        EList_FileCache, //!< Cached, compressed files
-        EList_FileList,  //!< Decompressed files ready for access
-
-        EList_Max
-    };
 
 public:
     /**
@@ -135,10 +128,9 @@ public:
      * @details If the file has already been cached, this function does nothing.
      *
      * @param pPath File path
-     * @param list List that the file should be moved to
      * @param pHeap Heap to use for allocations
      */
-    void LoadCachedFile(const char* pPath, EList list, EGG::Heap* pHeap);
+    void LoadCachedFile(const char* pPath, EGG::Heap* pHeap);
 
     /**
      * @brief Loads all archives designated for cached access
@@ -217,13 +209,6 @@ public:
     }
 
     /**
-     * @brief Gets the archive containing all message data
-     */
-    EGG::Archive* GetMessageArchive() const {
-        return mpMsgArchive;
-    }
-
-    /**
      * @brief Gets the archive containing all font data
      */
     EGG::Archive* GetFontArchive() const {
@@ -231,31 +216,42 @@ public:
     }
 
     /**
+     * @brief Gets the extra handle for opening files outside the DVD
+     */
+    RPSysMultiHandle* GetMultiHandle() {
+        return &mMultiHandle;
+    }
+
+    /**
+     * @brief Gets the archive containing all message data
+     */
+    static EGG::Archive* GetMessageArchive() {
+        RP_ASSERT(spInstance != NULL);
+        return spInstance->mpMessageArchive;
+    }
+
+    /**
      * @brief Gets the archive containing static common assets for this pack
      */
-    EGG::Archive* GetStaticCommonArchive() const {
-        return mpStaticCmnArchive;
+    static EGG::Archive* GetStaticCommonArchive() {
+        RP_ASSERT(spInstance != NULL);
+        return spInstance->mpStaticCommonArchive;
     }
 
     /**
      * @brief Gets the archive containing static locale assets for this pack
      */
-    EGG::Archive* GetStaticLocalArchive() const {
-        return mpStaticLclArchive;
+    static EGG::Archive* GetStaticLocalArchive() {
+        RP_ASSERT(spInstance != NULL);
+        return spInstance->mpStaticLocalArchive;
     }
 
     /**
      * @brief Gets the archive containing static layout assets for this pack
      */
-    EGG::Archive* GetStaticLayoutArchive() const {
-        return mpStaticLytCmnArchive;
-    }
-
-    /**
-     * @brief Gets the extra handle for opening files outside the DVD
-     */
-    RPSysMultiHandle* GetMultiHandle() {
-        return &mMultiHandle;
+    static EGG::Archive* GetStaticLayoutArchive() {
+        RP_ASSERT(spInstance != NULL);
+        return spInstance->mpStaticLytCommonArchive;
     }
 
 private:
@@ -282,24 +278,40 @@ private:
                     s32* pSize = NULL);
 
     /**
-     * @brief Searches the specified resource list for the provided filepath
+     * @brief Searches the decompressed files for the provided filepath
      *
      * @param pPath File path
-     * @param list Resource list
      */
-    RPSysFile* FindFile(const char* pPath, EList list) const;
+    RPSysFile* FindFromFileList(const char* pPath) const;
 
     /**
-     * @brief Creates a new entry in the specified resource list
+     * @brief Adds a new entry to the list of decompressed files
      *
      * @param pPath File path
-     * @param list Resource list
      * @param size File size
      * @param pData File data
      * @param pHeap Heap to use for allocations
      */
-    void MakeFile(const char* pPath, EList list, s32 size, const void* pData,
-                  EGG::Heap* pHeap);
+    void AddToFileList(const char* pPath, s32 size, const void* pData,
+                       EGG::Heap* pHeap);
+
+    /**
+     * @brief Searches the cached files for the provided filepath
+     *
+     * @param pPath File path
+     */
+    RPSysFile* FindFromCacheList(const char* pPath) const;
+
+    /**
+     * @brief Adds a new entry to the list of cached files
+     *
+     * @param pPath File path
+     * @param size File size
+     * @param pData File data
+     * @param pHeap Heap to use for allocations
+     */
+    void AddToCacheList(const char* pPath, s32 size, const void* pData,
+                        EGG::Heap* pHeap);
 
     /**
      * @brief Decompresses the contents of the specified data
@@ -317,14 +329,16 @@ private:
 
 private:
     //! List of scenes whose resources should be cached
-    static const RPSysSceneCreator::ESceneID CACHED_SCENES[];
+    static const RPSysSceneCreator::ESceneID cCachedSceneSet[];
     //! Static directory names for each pack
-    static const char* STATIC_DIR_NAMES[RPSysSceneCreator::cPackType_Max];
+    static const char* cStaticDirNames[RPSysSceneCreator::cPackType_Max];
     //! Absolute path to the kokeshi asset archive
-    static const char* KOKESHI_ARCHIVE_PATH;
+    static const char* cKokeshiArchivePath;
 
-    //! Resource lists
-    nw4r::ut::List mResourceLists[EList_Max]; // at 0x4
+    //! Cached, compressed files
+    nw4r::ut::List mCacheList; // at 0x4
+    //! Decompressed files ready for access
+    nw4r::ut::List mFileList; // at 0x10
 
     //! Work buffer for building filepaths
     char* mpFileNameBuffer; // at 0x1C
@@ -332,16 +346,16 @@ private:
     //! Archive containing all kokeshi assets
     EGG::Archive* mpKokeshiArchive; // at 0x20
     //! Archive containing all message data
-    EGG::Archive* mpMsgArchive; // at 0x24
+    EGG::Archive* mpMessageArchive; // at 0x24
     //! Archive containing all font data
     EGG::Archive* mpFontArchive; // at 0x28
 
     //! Archive containing static common assets for this pack
-    EGG::Archive* mpStaticCmnArchive; // at 0x2C
+    EGG::Archive* mpStaticCommonArchive; // at 0x2C
     //! Archive containing static locale assets for this pack
-    EGG::Archive* mpStaticLclArchive; // at 0x30
+    EGG::Archive* mpStaticLocalArchive; // at 0x30
     //! Archive containing static layout assets for this pack
-    EGG::Archive* mpStaticLytCmnArchive; // at 0x34
+    EGG::Archive* mpStaticLytCommonArchive; // at 0x34
 
 #if defined(PACK_SPORTS)
     //! Sports Pack Mii manager

@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSystem.h>
 
@@ -16,7 +17,7 @@ RP_SINGLETON_IMPL(RPSysResourceManager);
 /**
  * @brief List of scenes whose resources should be cached
  */
-const RPSysSceneCreator::ESceneID RPSysResourceManager::CACHED_SCENES[] = {
+const RPSysSceneCreator::ESceneID RPSysResourceManager::cCachedSceneSet[] = {
 #if defined(PACK_SPORTS)
     RPSysSceneCreator::cSceneID_RPSportsPlayerSelectScene,
     RPSysSceneCreator::cSceneID_RPSportsNunchukCheckScene,
@@ -54,7 +55,7 @@ const RPSysSceneCreator::ESceneID RPSysResourceManager::CACHED_SCENES[] = {
  * @brief Static directory names for each pack
  */
 // clang-format off
-const char* RPSysResourceManager::STATIC_DIR_NAMES[RPSysSceneCreator::cPackType_Max] = {
+const char* RPSysResourceManager::cStaticDirNames[RPSysSceneCreator::cPackType_Max] = {
     "SportsStatic/", // cPackType_SportsPack
     "PartyStatic/",  // cPackType_PartyPack
     "HealthStatic/", // cPackType_HealthPack
@@ -65,15 +66,15 @@ const char* RPSysResourceManager::STATIC_DIR_NAMES[RPSysSceneCreator::cPackType_
 /**
  * @brief Absolute path to the kokeshi asset archive
  */
-const char* RPSysResourceManager::KOKESHI_ARCHIVE_PATH =
+const char* RPSysResourceManager::cKokeshiArchivePath =
     "Common/Kokeshi/common.carc";
 
 /**
  * @brief Constructor
  */
 RPSysResourceManager::RPSysResourceManager() {
-    NW4R_UT_LIST_INIT(mResourceLists[EList_FileCache], RPSysFile);
-    NW4R_UT_LIST_INIT(mResourceLists[EList_FileList], RPSysFile);
+    NW4R_UT_LIST_INIT(mCacheList, RPSysFile);
+    NW4R_UT_LIST_INIT(mFileList, RPSysFile);
 
     mpFileNameBuffer = new char[RPSysFile::cPathMax];
 }
@@ -92,7 +93,10 @@ RPSysResourceManager::~RPSysResourceManager() {}
  */
 void RPSysResourceManager::GetGameCommonPath(char* pBuffer, u32 /* maxlen */,
                                              s32 id) {
+    RP_ASSERT(pBuffer != NULL);
+
     RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
+    RP_ASSERT(pSceneCreator != NULL);
 
     std::strcpy(pBuffer, "Common/");
     std::strcat(pBuffer, pSceneCreator->getResDirName(id));
@@ -118,13 +122,18 @@ EGG::Archive* RPSysResourceManager::LoadGameCommonArchive(s32 id,
     if (pHeap == NULL) {
         pHeap = EGG::Heap::getCurrentHeap();
     }
+    RP_ASSERT(pHeap != NULL);
 
     void* pArcBinary =
         RP_GET_INSTANCE(RPSysResourceManager)
             ->LoadCompressed(
                 RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer, pHeap);
+    RP_ASSERT(pArcBinary != NULL);
 
-    return EGG::Archive::mount(pArcBinary, pHeap);
+    EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pHeap);
+    RP_ASSERT(pArchive != NULL);
+
+    return pArchive;
 }
 
 /**
@@ -136,8 +145,12 @@ EGG::Archive* RPSysResourceManager::LoadGameCommonArchive(s32 id,
  */
 void RPSysResourceManager::GetGameLocalPath(char* pBuffer, u32 /* maxlen */,
                                             s32 id) {
+    RP_ASSERT(pBuffer != NULL);
+
     RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
+    RP_ASSERT(pSceneCreator != NULL);
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
 
     pBuffer[0] = '\0';
     pProjectLocal->appendLocalDirectory(pBuffer);
@@ -164,13 +177,18 @@ EGG::Archive* RPSysResourceManager::LoadGameLocalArchive(s32 id,
     if (pHeap == NULL) {
         pHeap = EGG::Heap::getCurrentHeap();
     }
+    RP_ASSERT(pHeap != NULL);
 
     void* pArcBinary =
         RP_GET_INSTANCE(RPSysResourceManager)
             ->LoadCompressed(
                 RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer, pHeap);
+    RP_ASSERT(pArcBinary != NULL);
 
-    return EGG::Archive::mount(pArcBinary, pHeap);
+    EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pHeap);
+    RP_ASSERT(pArchive != NULL);
+
+    return pArchive;
 }
 
 /**
@@ -182,7 +200,10 @@ EGG::Archive* RPSysResourceManager::LoadGameLocalArchive(s32 id,
  */
 void RPSysResourceManager::GetGameStagePath(char* pBuffer, u32 /* maxlen */,
                                             s32 id) {
+    RP_ASSERT(pBuffer != NULL);
+
     RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
+    RP_ASSERT(pSceneCreator != NULL);
 
     std::strcpy(pBuffer, "Stage/");
     std::strcat(pBuffer, pSceneCreator->getResDirName(id));
@@ -201,13 +222,18 @@ EGG::Archive* RPSysResourceManager::LoadGameStageArchive(const char* pName) {
     std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer, pName);
 
     EGG::Heap* pHeap = EGG::Heap::getCurrentHeap();
+    RP_ASSERT(pHeap != NULL);
 
     void* pArcBinary =
         RP_GET_INSTANCE(RPSysResourceManager)
             ->LoadCompressed(
                 RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer, pHeap);
+    RP_ASSERT(pArcBinary != NULL);
 
-    return EGG::Archive::mount(pArcBinary, pHeap);
+    EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pHeap);
+    RP_ASSERT(pArchive != NULL);
+
+    return pArchive;
 }
 
 /**
@@ -219,9 +245,12 @@ EGG::Archive* RPSysResourceManager::LoadGameStageArchive(const char* pName) {
  */
 void* RPSysResourceManager::GetFileFromArchive(EGG::Archive* pArchive,
                                                const char* pName, u32* pSize) {
+    RP_ASSERT(pArchive != NULL);
+    RP_ASSERT(pName != NULL);
 
     EGG::Archive::FileInfo fileInfo;
     void* pFile = pArchive->getFile(pName, &fileInfo);
+    RP_ASSERT(pFile != NULL);
 
     if (pSize != NULL) {
         *pSize = fileInfo.getLength();
@@ -236,8 +265,7 @@ void* RPSysResourceManager::GetFileFromArchive(EGG::Archive* pArchive,
  * @param pName Message file name
  */
 void* RPSysResourceManager::GetMessageResource(const char* pName) {
-    return GetFileFromArchive(
-        RP_GET_INSTANCE(RPSysResourceManager)->GetMessageArchive(), pName);
+    return GetFileFromArchive(GetMessageArchive(), pName);
 }
 
 /**
@@ -262,7 +290,7 @@ bool RPSysResourceManager::IsExist(const char* pPath) {
  * @param pFile File to remove
  */
 void RPSysResourceManager::RemoveFromFileList(RPSysFile* pFile) {
-    nw4r::ut::List_Remove(&mResourceLists[EList_FileList], pFile);
+    nw4r::ut::List_Remove(&mFileList, pFile);
 }
 
 /**
@@ -272,11 +300,11 @@ void RPSysResourceManager::LoadStaticArchives() {
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
 
-    mpStaticCmnArchive =
-        LoadStaticCommonArchive(STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
+    mpStaticCommonArchive =
+        LoadStaticCommonArchive(cStaticDirNames[pProjectLocal->getPackType()]);
 
-    mpStaticLclArchive =
-        LoadStaticLocalArchive(STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
+    mpStaticLocalArchive =
+        LoadStaticLocalArchive(cStaticDirNames[pProjectLocal->getPackType()]);
 
 #if defined(PACK_SPORTS)
     mpAppMiiManager = new (pResHeap) RPSportsAppMiiManager(pResHeap);
@@ -301,12 +329,10 @@ void RPSysResourceManager::LoadStaticArchives() {
  * @details If the file has already been cached, this function does nothing.
  *
  * @param pPath File path
- * @param list List that the file should be moved to
  * @param pHeap Heap to use for allocations
  */
-void RPSysResourceManager::LoadCachedFile(const char* pPath, EList list,
-                                          EGG::Heap* pHeap) {
-    RPSysFile* pFile = FindFile(pPath, EList_FileCache);
+void RPSysResourceManager::LoadCachedFile(const char* pPath, EGG::Heap* pHeap) {
+    RPSysFile* pFile = FindFromCacheList(pPath);
     if (pFile != NULL) {
         return;
     }
@@ -315,8 +341,10 @@ void RPSysResourceManager::LoadCachedFile(const char* pPath, EList list,
     u8* pFileData =
         LoadFromDVD(pPath, pHeap, EGG::DvdRipper::ALLOC_DIR_TAIL, &fileSize);
 
+    RP_ASSERT(pFileData != NULL);
+
     DCFlushRange(pFileData, fileSize);
-    MakeFile(pPath, list, fileSize, pFileData, pHeap);
+    AddToCacheList(pPath, fileSize, pFileData, pHeap);
 }
 
 /**
@@ -324,27 +352,28 @@ void RPSysResourceManager::LoadCachedFile(const char* pPath, EList list,
  */
 void RPSysResourceManager::LoadCacheArchives() {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pResHeap != NULL);
 
-    for (int i = 0; i < static_cast<int>(ARRAY_SIZE(CACHED_SCENES)); i++) {
+    for (int i = 0; i < static_cast<int>(ARRAY_SIZE(cCachedSceneSet)); i++) {
         GetGameCommonPath(
             RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-            RPSysFile::cPathMax, CACHED_SCENES[i]);
+            RPSysFile::cPathMax, cCachedSceneSet[i]);
 
         std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
                     "common.carc");
         LoadCachedFile(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                       EList_FileCache, pResHeap);
+                       pResHeap);
 
         // Local archives in Wii Play are small enough to also cache
 #if defined(PACK_PARTY)
         GetGameLocalPath(
             RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-            RPSysFile::cPathMax, CACHED_SCENES[i]);
+            RPSysFile::cPathMax, cCachedSceneSet[i]);
 
         std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
                     "local.carc");
         LoadCachedFile(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                       EList_FileCache, pResHeap);
+                       pResHeap);
 #endif
     }
 }
@@ -354,17 +383,20 @@ void RPSysResourceManager::LoadCacheArchives() {
  */
 void RPSysResourceManager::LoadKokeshiArchive() {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pResHeap != NULL);
 
     std::strcpy(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                KOKESHI_ARCHIVE_PATH);
+                cKokeshiArchivePath);
 
     void* pArcBinary =
         RP_GET_INSTANCE(RPSysResourceManager)
             ->LoadCompressed(
                 RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
                 pResHeap);
+    RP_ASSERT(pArcBinary != NULL);
 
     mpKokeshiArchive = EGG::Archive::mount(pArcBinary, pResHeap);
+    RP_ASSERT(mpKokeshiArchive != NULL);
 }
 
 /**
@@ -375,10 +407,13 @@ void RPSysResourceManager::LoadKokeshiArchive() {
  */
 void RPSysResourceManager::GetStaticSoundCommonPath(char* pBuffer,
                                                     u32 /* maxlen */) {
+    RP_ASSERT(pBuffer != NULL);
+
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
 
     std::strcpy(pBuffer, "Sound/");
-    std::strcat(pBuffer, STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
+    std::strcat(pBuffer, cStaticDirNames[pProjectLocal->getPackType()]);
 }
 
 /**
@@ -389,10 +424,13 @@ void RPSysResourceManager::GetStaticSoundCommonPath(char* pBuffer,
  */
 void RPSysResourceManager::GetStaticSoundLocalPath(char* pBuffer,
                                                    u32 /* maxlen */) {
+    RP_ASSERT(pBuffer != NULL);
+
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
 
     std::strcpy(pBuffer, "Sound/");
-    std::strcat(pBuffer, STATIC_DIR_NAMES[pProjectLocal->getPackType()]);
+    std::strcat(pBuffer, cStaticDirNames[pProjectLocal->getPackType()]);
     pProjectLocal->appendLocalDirectory(pBuffer);
 }
 
@@ -405,7 +443,10 @@ void RPSysResourceManager::GetStaticSoundLocalPath(char* pBuffer,
  */
 void RPSysResourceManager::GetGameSoundCommonPath(char* pBuffer,
                                                   u32 /* maxlen */, s32 id) {
+    RP_ASSERT(pBuffer != NULL);
+
     RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
+    RP_ASSERT(pSceneCreator != NULL);
 
     std::strcpy(pBuffer, "Sound/");
     std::strcat(pBuffer, pSceneCreator->getResDirName(id));
@@ -420,8 +461,12 @@ void RPSysResourceManager::GetGameSoundCommonPath(char* pBuffer,
  */
 void RPSysResourceManager::GetGameSoundLocalPath(char* pBuffer,
                                                  u32 /* maxlen */, s32 id) {
+    RP_ASSERT(pBuffer != NULL);
+
     RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
+    RP_ASSERT(pSceneCreator != NULL);
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
 
     std::strcpy(pBuffer, "Sound/");
     std::strcat(pBuffer, pSceneCreator->getResDirName(id));
@@ -435,8 +480,11 @@ void RPSysResourceManager::GetGameSoundLocalPath(char* pBuffer,
  */
 EGG::Archive*
 RPSysResourceManager::LoadStaticLocalArchive(const char* pStaticDir) {
+    RP_ASSERT(pStaticDir != NULL);
+
     RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
 
     mpFileNameBuffer[0] = '\0';
     pProjectLocal->appendLocalDirectory(mpFileNameBuffer);
@@ -445,14 +493,19 @@ RPSysResourceManager::LoadStaticLocalArchive(const char* pStaticDir) {
     std::strcat(mpFileNameBuffer, "local.carc");
 
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pResHeap != NULL);
 
     void* pArcBinary =
         RP_GET_INSTANCE(RPSysResourceManager)
             ->LoadCompressed(
                 RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
                 pResHeap);
+    RP_ASSERT(pArcBinary != NULL);
 
-    return EGG::Archive::mount(pArcBinary, pResHeap);
+    EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pResHeap);
+    RP_ASSERT(pArchive != NULL);
+
+    return pArchive;
 }
 
 /**
@@ -462,14 +515,22 @@ RPSysResourceManager::LoadStaticLocalArchive(const char* pStaticDir) {
  */
 EGG::Archive*
 RPSysResourceManager::LoadStaticCommonArchive(const char* pStaticDir) {
+    RP_ASSERT(pStaticDir != NULL);
+
     std::strcpy(mpFileNameBuffer, "Common/");
     std::strcat(mpFileNameBuffer, pStaticDir);
     std::strcat(mpFileNameBuffer, "common.carc");
 
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pResHeap != NULL);
 
     void* pArcBinary = LoadCompressed(mpFileNameBuffer, pResHeap);
-    return EGG::Archive::mount(pArcBinary, pResHeap);
+    RP_ASSERT(pArcBinary != NULL);
+
+    EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pResHeap);
+    RP_ASSERT(pArchive != NULL);
+
+    return pArchive;
 }
 
 DECOMP_FORCEACTIVE(RPSysResourceManager_cpp,
@@ -481,7 +542,9 @@ DECOMP_FORCEACTIVE(RPSysResourceManager_cpp,
  */
 void RPSysResourceManager::LoadMessageArchive() {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pResHeap != NULL);
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
 
     RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer[0] = '\0';
     pProjectLocal->appendLocalDirectory(
@@ -494,8 +557,10 @@ void RPSysResourceManager::LoadMessageArchive() {
             ->LoadCompressed(
                 RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
                 pResHeap);
+    RP_ASSERT(pArcBinary != NULL);
 
-    mpMsgArchive = EGG::Archive::mount(pArcBinary, pResHeap);
+    mpMessageArchive = EGG::Archive::mount(pArcBinary, pResHeap);
+    RP_ASSERT(mpMessageArchive != NULL);
 }
 
 /**
@@ -503,7 +568,9 @@ void RPSysResourceManager::LoadMessageArchive() {
  */
 void RPSysResourceManager::LoadFontArchive() {
     EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pResHeap != NULL);
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
 
     RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer[0] = '\0';
     pProjectLocal->appendLocalDirectory(
@@ -516,8 +583,10 @@ void RPSysResourceManager::LoadFontArchive() {
             ->LoadCompressed(
                 RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
                 pResHeap);
+    RP_ASSERT(pArcBinary != NULL);
 
     mpFontArchive = EGG::Archive::mount(pArcBinary, pResHeap);
+    RP_ASSERT(mpFontArchive != NULL);
 }
 
 /**
@@ -529,29 +598,34 @@ void RPSysResourceManager::LoadFontArchive() {
  * @return Raw file contents
  */
 u8* RPSysResourceManager::LoadCompressed(const char* pPath, EGG::Heap* pHeap) {
+    RP_ASSERT(pPath != NULL);
+
     RPSysFile* pFile = NULL;
 
     // See if the file has already been decompressed
-    pFile = FindFile(pPath, EList_FileList);
+    pFile = FindFromFileList(pPath);
     if (pFile != NULL) {
         return const_cast<u8*>(pFile->GetData());
     }
 
     s32 fileSize = 0;
-    pFile = FindFile(pPath, EList_FileCache);
+    pFile = FindFromCacheList(pPath);
 
     // If the file is waiting in the cache, decompress it
     if (pFile != NULL) {
         u8* pFileData = const_cast<u8*>(pFile->GetData());
+        RP_ASSERT(pFileData != NULL);
+
         fileSize = pFile->GetSize();
 
         s32 expandSize = 0;
         u8* pExpandData =
             ExpandCompressed(pFileData, fileSize, &expandSize, pHeap);
+        RP_ASSERT(pExpandData != NULL);
 
         DCFlushRange(pExpandData, expandSize);
 
-        MakeFile(pPath, EList_FileList, expandSize, pExpandData, pHeap);
+        AddToFileList(pPath, expandSize, pExpandData, pHeap);
         return pExpandData;
     }
     // Cache miss, need to load AND decompress the file
@@ -562,13 +636,14 @@ u8* RPSysResourceManager::LoadCompressed(const char* pPath, EGG::Heap* pHeap) {
         s32 expandSize = 0;
         u8* pExpandData =
             ExpandCompressed(pFileData, fileSize, &expandSize, pHeap);
+        RP_ASSERT(pExpandData != NULL);
 
         DCFlushRange(pExpandData, expandSize);
 
         // Original compressed data is temporary memory
         delete pFileData;
 
-        MakeFile(pPath, EList_FileList, expandSize, pExpandData, pHeap);
+        AddToFileList(pPath, expandSize, pExpandData, pHeap);
         return pExpandData;
     }
 }
@@ -584,6 +659,8 @@ u8* RPSysResourceManager::LoadCompressed(const char* pPath, EGG::Heap* pHeap) {
 u8* RPSysResourceManager::LoadFromDVD(const char* pPath, EGG::Heap* pHeap,
                                       EGG::DvdRipper::EAllocDirection allocDir,
                                       s32* pSize) {
+    RP_ASSERT(pPath != NULL);
+
     EGG::DvdFile f;
 
 #if defined(VERSION_RSPE01_00)
@@ -625,13 +702,14 @@ DECOMP_FORCEACTIVE(RPSysResourceManager_cpp_1,
                    "Common/");
 
 /**
- * @brief Searches the specified resource list for the provided filepath
+ * @brief Searches the decompressed files for the provided filepath
  *
  * @param pPath File path
- * @param list Resource list
  */
-RPSysFile* RPSysResourceManager::FindFile(const char* pPath, EList list) const {
-    RP_NW4R_LIST_FOREACH (RPSysFile, it, mResourceLists[list]) {
+RPSysFile* RPSysResourceManager::FindFromFileList(const char* pPath) const {
+    RP_ASSERT(pPath != NULL);
+
+    RP_NW4R_LIST_FOREACH (RPSysFile, it, mFileList) {
         if (std::strcmp(pPath, it->GetPath()) == 0) {
             return it;
         }
@@ -641,19 +719,52 @@ RPSysFile* RPSysResourceManager::FindFile(const char* pPath, EList list) const {
 }
 
 /**
- * @brief Creates a new entry in the specified resource list
+ * @brief Adds a new entry to the list of decompressed files
  *
  * @param pPath File path
- * @param list Resource list
  * @param size File size
  * @param pData File data
  * @param pHeap Heap to use for allocations
  */
-void RPSysResourceManager::MakeFile(const char* pPath, EList list, s32 size,
-                                    const void* pData, EGG::Heap* pHeap) {
-
+void RPSysResourceManager::AddToFileList(const char* pPath, s32 size,
+                                         const void* pData, EGG::Heap* pHeap) {
     RPSysFile* pFile = new (pHeap) RPSysFile(pPath, size, pData);
-    nw4r::ut::List_Append(&mResourceLists[list], pFile);
+    RP_ASSERT(pFile != NULL);
+
+    nw4r::ut::List_Append(&mFileList, pFile);
+}
+
+/**
+ * @brief Searches the cached files for the provided filepath
+ *
+ * @param pPath File path
+ */
+RPSysFile* RPSysResourceManager::FindFromCacheList(const char* pPath) const {
+    RP_ASSERT(pPath != NULL);
+
+    RP_NW4R_LIST_FOREACH (RPSysFile, it, mCacheList) {
+        if (std::strcmp(pPath, it->GetPath()) == 0) {
+            return it;
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief Adds a new entry to the list of cached files
+ *
+ * @param pPath File path
+ * @param size File size
+ * @param pData File data
+ * @param pHeap Heap to use for allocations
+ */
+void RPSysResourceManager::AddToCacheList(const char* pPath, s32 size,
+                                          const void* pData, EGG::Heap* pHeap) {
+    RPSysFile* pFile = new (pHeap) RPSysFile(pPath, size, pData);
+    RP_ASSERT(pFile != NULL);
+
+    nw4r::ut::List_Append(&mCacheList, pFile);
 }
 
 /**
@@ -670,15 +781,22 @@ void RPSysResourceManager::MakeFile(const char* pPath, EList list, s32 size,
 u8* RPSysResourceManager::ExpandCompressed(u8* pData, s32 size,
                                            s32* pExpandSize,
                                            EGG::Heap* pHeap) const {
+    RP_ASSERT(pData != NULL);
+    RP_ASSERT(pExpandSize != NULL);
+
     u8* pExpandData = NULL;
 
     if (EGG::Decomp::checkCompressed(pData) != EGG::Decomp::cCompress_None) {
         *pExpandSize = EGG::Decomp::getExpandSize(pData);
         pExpandData = new (pHeap, 32) u8[*pExpandSize];
+        RP_ASSERT(pExpandData != NULL);
+
         EGG::Decomp::decode(pData, pExpandData);
     } else {
         *pExpandSize = size;
         pExpandData = new (pHeap, 32) u8[*pExpandSize];
+        RP_ASSERT(pExpandData != NULL);
+
         std::memcpy(pExpandData, pData, *pExpandSize);
     }
 

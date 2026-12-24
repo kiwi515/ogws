@@ -224,11 +224,11 @@ void RPSysHomeMenuMgr::init() {
 void RPSysHomeMenuMgr::initHomeButtonInfo() {
     HBMDataInfo* pHBMDataInfo = &mHBMDataInfo;
 
-    EGG::Archive* pCommonArchive =
-        RP_GET_INSTANCE(RPSysResourceManager)->GetStaticCommonArchive();
+    EGG::Archive* pCommonArchive = //
+        RPSysResourceManager::GetStaticCommonArchive();
 
-    EGG::Archive* pLocalArchive =
-        RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLocalArchive();
+    EGG::Archive* pLocalArchive = //
+        RPSysResourceManager::GetStaticLocalArchive();
 
     RP_ASSERT(pCommonArchive != NULL);
     RP_ASSERT(pLocalArchive != NULL);

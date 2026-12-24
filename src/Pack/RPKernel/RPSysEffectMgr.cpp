@@ -232,15 +232,13 @@ void RPSysEffectMgr::LoadResource() {
         switch (pack) {
         case RPSysSceneCreator::cPackType_SportsPack:
         case RPSysSceneCreator::cPackType_PartyPack: {
-            pCursorArchive =
-                RP_GET_INSTANCE(RPSysResourceManager)->GetStaticCommonArchive();
+            pCursorArchive = RPSysResourceManager::GetStaticCommonArchive();
             break;
         }
 
         /* cPackType_HealthPack, cPackType_MusicPack */
         default: {
-            pCursorArchive =
-                RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLayoutArchive();
+            pCursorArchive = RPSysResourceManager::GetStaticLayoutArchive();
             break;
         }
         }
@@ -288,15 +286,13 @@ void RPSysEffectMgr::LoadResource() {
         switch (pack) {
         case RPSysSceneCreator::cPackType_SportsPack: {
         case RPSysSceneCreator::cPackType_PartyPack: {
-            pStaticArchive =
-                RP_GET_INSTANCE(RPSysResourceManager)->GetStaticCommonArchive();
+            pStaticArchive = RPSysResourceManager::GetStaticCommonArchive();
             break;
         }
 
         /* cPackType_HealthPack, cPackType_MusicPack */
         default: {
-            pStaticArchive =
-                RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLayoutArchive();
+            pStaticArchive = RPSysResourceManager::GetStaticLayoutArchive();
             break;
         }
         }

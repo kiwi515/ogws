@@ -163,8 +163,7 @@ void RPSysMessageWinMgr::createMessageWindow() {
     mpAccessor = RPSysLytResAccessor::create(pHeap);
     RP_ASSERT(mpAccessor != NULL);
 
-    EGG::Archive* pLocalArchive =
-        RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLocalArchive();
+    EGG::Archive* pLocalArchive = RPSysResourceManager::GetStaticLocalArchive();
     RP_ASSERT(pLocalArchive != NULL);
 
     void* pLayoutArchive = RPSysResourceManager::GetFileFromArchive(

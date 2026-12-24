@@ -95,10 +95,8 @@ void RPSysKokeshiIcon::LoadResource(
 void RPSysKokeshiIcon::SetupModel(RPGrpModel* pModel) {
     RP_ASSERT(pModel != NULL);
 
-    RPSysResourceManager* pResourceManager =
-        RP_GET_INSTANCE(RPSysResourceManager);
-
-    EGG::Archive* pCommonArchive = pResourceManager->GetStaticCommonArchive();
+    EGG::Archive* pCommonArchive =
+        RPSysResourceManager::GetStaticCommonArchive();
     RP_ASSERT(pCommonArchive != NULL);
 
     for (u32 i = 0; i < RPSysKokeshiManager::cLightMap_Max; i++) {
