@@ -210,28 +210,28 @@ public:
      */
     void drawMgrFader();
 
+private:
+    /**
+     * @brief Manager state
+     */
+    enum EState {
+        cState_Normal,       //!< Normal operation
+        cState_Guard,        //!< Prevents operations during soft reset
+        cState_SoftReset,    //!< Perform soft reset
+        cState_ReturnToMenu, //!< Return to system menu
+        cState_Shutdown      //!< Shutdown the system
+    };
+
+    //! The default fade duration, in frames
+    static const int cDefaultFadeFrame = 20;
+    //! The default fade color
+    static const u32 cDefaultFadeColor = nw4r::ut::Color::BLACK;
+
+private:
     /**
      * @brief Updates the state of this manager
      */
     void updateState();
-
-private:
-    /**
-     * @brief Scene manager state
-     */
-    enum EState {
-        EState_Normal,       //!< Normal operation
-        EState_Guard,        //!< Prevents operations during soft reset
-        EState_SoftReset,    //!< Perform soft reset
-        EState_ReturnToMenu, //!< Return to system menu
-        EState_Shutdown      //!< Shutdown the system
-    };
-
-    //! The default fade duration, in frames
-    static const int DEFAULT_FADE_FRAME = 20;
-
-    //! The default fade color
-    static const u32 DEFAULT_FADE_COLOR = nw4r::ut::Color::BLACK;
 
 private:
     //! Manager state

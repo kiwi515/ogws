@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPAudio.h>
 #include <Pack/RPSystem.h>
 
@@ -13,13 +14,15 @@ RP_SINGLETON_IMPL_EX(RPSysSceneMgr);
  * @param pHeap Parent heap
  */
 RPSysSceneMgr::RPSysSceneMgr(EGG::Heap* pHeap)
-    : mpParentHeap(pHeap), mState(EState_Normal) {
+    : mpParentHeap(pHeap), mState(cState_Normal) {
 
     mpSceneFader = new EGG::ColorFader(             //
         0.0f, 0.0f,                                 //
         RP_GET_INSTANCE(RPSysSystem)->getFBWidth(), //
         RP_GET_INSTANCE(RPSysSystem)->getFBHeight() //
     );
+
+    RP_ASSERT(mpSceneFader != NULL);
 }
 
 /**
@@ -36,8 +39,8 @@ RPSysScene* RPSysSceneMgr::getCurrentSceneRP() const {
  * @return Success
  */
 bool RPSysSceneMgr::softReset(bool fromHBM) {
-    if (mState == EState_Normal) {
-        mState = EState_SoftReset;
+    if (mState == cState_Normal) {
+        mState = cState_SoftReset;
 
         // HBM does its own fadeout
         if (fromHBM) {
@@ -59,9 +62,9 @@ bool RPSysSceneMgr::softReset(bool fromHBM) {
  * @return Success
  */
 bool RPSysSceneMgr::returnToMenu(bool fromHBM) {
-    if (mState == EState_Normal) {
+    if (mState == cState_Normal) {
         RP_GET_INSTANCE(RPSysSaveDataMgr)->setSaveDisable(true);
-        mState = EState_ReturnToMenu;
+        mState = cState_ReturnToMenu;
 
         // HBM does its own fadeout
         if (fromHBM) {
@@ -81,9 +84,9 @@ bool RPSysSceneMgr::returnToMenu(bool fromHBM) {
  * @return Success
  */
 bool RPSysSceneMgr::shutdownSystem(bool fromHBM) {
-    if (mState == EState_Normal) {
+    if (mState == cState_Normal) {
         RP_GET_INSTANCE(RPSysSaveDataMgr)->setSaveDisable(true);
-        mState = EState_Shutdown;
+        mState = cState_Shutdown;
 
         // HBM does its own fadeout
         if (fromHBM) {
@@ -100,29 +103,29 @@ bool RPSysSceneMgr::shutdownSystem(bool fromHBM) {
  * @brief Tests whether this manager is operating normally
  */
 bool RPSysSceneMgr::isNormalState() const {
-    return mState == EState_Normal;
+    return mState == cState_Normal;
 }
 
 /**
  * @brief Tests whether this manager is currently shutting down the system
  */
 bool RPSysSceneMgr::isShutDownReserved() const {
-    return mState == EState_Shutdown;
+    return mState == cState_Shutdown;
 }
 
 /**
  * @brief Tests whether this manager is currently returning to the IPL
  */
 bool RPSysSceneMgr::getReturnToMenu() const {
-    return mState == EState_ReturnToMenu;
+    return mState == cState_ReturnToMenu;
 }
 
 /**
  * @brief Disables the guard state and returns to normal operation
  */
 void RPSysSceneMgr::resetGuard() {
-    if (mState == EState_Guard) {
-        mState = EState_Normal;
+    if (mState == cState_Guard) {
+        mState = cState_Normal;
     }
 }
 
@@ -137,7 +140,7 @@ bool RPSysSceneMgr::isApplicationEndReserved() {
  * @brief Tests whether a DVD error should exit the program
  */
 bool RPSysSceneMgr::isDvdErrorApplicationEnd() {
-    return mState != EState_Normal;
+    return mState != cState_Normal;
 }
 
 /**
@@ -191,7 +194,7 @@ bool RPSysSceneMgr::changeNextSceneAfterFade(s32 id, bool reconfigure) {
             goto _do_change;
         }
 
-        // Orphan scenes can be freely destroyed
+        // Must return to the parent scene
         if (findParentScene(id) != NULL) {
             nextType = DestroyToSelectSceneIDAfterFadeOut;
 
@@ -212,6 +215,11 @@ bool RPSysSceneMgr::changeNextSceneAfterFade(s32 id, bool reconfigure) {
 
         case RPSysSceneCreator::cCreateType_Child: {
             nextType = CreateChildSceneAfterFadeOut;
+            break;
+        }
+
+        default: {
+            RP_PANIC("create type error (%d)", id);
             break;
         }
         }
@@ -259,6 +267,7 @@ _do_change:
     }
 
     default: {
+        RP_PANIC("next scene type error (%d)", id);
         return false;
     }
     }
@@ -268,24 +277,10 @@ _do_change:
  * @brief Resets the duration of all faders
  */
 void RPSysSceneMgr::resetFadeFrame() {
-    mpSceneFader->setFrame(DEFAULT_FADE_FRAME);
-    mCurrentFader->setFrame(DEFAULT_FADE_FRAME);
+    mpSceneFader->setFrame(cDefaultFadeFrame);
+    mCurrentFader->setFrame(cDefaultFadeFrame);
 }
 
-//! Hacky way of properly ordering the functions for Rev 0.
-//! Maybe there's a better method?
-#if defined(VERSION_RSPE01_00)
-/**
- * @brief Sets the duration of all faders
- *
- * @param frame Fade duration, in frames
- */
-void RPSysSceneMgr::setFadeFrame(u16 frame) {
-    mpSceneFader->setFrame(frame);
-    mCurrentFader->setFrame(frame);
-}
-
-#endif
 /**
  * @brief Gets the duration of the scene fader
  */
@@ -293,7 +288,6 @@ u16 RPSysSceneMgr::getFadeFrame() {
     return mpSceneFader->getFrame();
 }
 
-#if defined(VERSION_RSPE01_01)
 /**
  * @brief Sets the duration of all faders
  *
@@ -303,15 +297,14 @@ void RPSysSceneMgr::setFadeFrame(u16 frame) {
     mpSceneFader->setFrame(frame);
     mCurrentFader->setFrame(frame);
 }
-#endif
 
 /**
  * @brief Resets the color of all faders
- * @details The default fader color is white.
+ * @details The default fader color is black.
  */
 void RPSysSceneMgr::resetFadeColor() {
-    mpSceneFader->setColor(DEFAULT_FADE_COLOR);
-    mCurrentFader->setColor(DEFAULT_FADE_COLOR);
+    mpSceneFader->setColor(cDefaultFadeColor);
+    mCurrentFader->setColor(cDefaultFadeColor);
 }
 
 /**
@@ -473,7 +466,7 @@ void RPSysSceneMgr::calcCurrentScene() {
  * @brief Updates the state of this manager
  */
 void RPSysSceneMgr::updateState() {
-    if (mState == EState_Normal) {
+    if (mState == cState_Normal) {
         RP_GET_INSTANCE(RPSysSystem)->setCallBack();
         return;
     }
@@ -481,35 +474,34 @@ void RPSysSceneMgr::updateState() {
     if (isSceneChangeEnable()) {
         bool success = false;
 
-        if (mState == EState_SoftReset) {
+        if (mState == cState_SoftReset) {
             success = RP_GET_INSTANCE(RPSysSceneCreator)->changeSoftReset();
 
-        } else if (mState == EState_ReturnToMenu || mState == EState_Shutdown) {
+        } else if (mState == cState_ReturnToMenu || mState == cState_Shutdown) {
             // Dummy scene change to allow RPSysSceneCreator::destroy() to exit
-            success = changeSceneAfterFadeOut(
-                RPSysSceneCreator::cSceneID_RPSportsPackBootScene);
+            success = changeSceneAfterFadeOut(0);
         }
 
         if (success) {
             resetFadeFrame();
 
-            if (mState == EState_SoftReset) {
+            if (mState == cState_SoftReset) {
                 if (getCurrentSceneID() !=
-                    RPSysSceneCreator::cSceneID_RPSportsPackBootScene) {
+                    RPSysSceneCreator::cSceneID_PackBootScene) {
 
                     resetFadeColor();
                 }
 
-                RP_GET_INSTANCE(RPSndAudioMgr)->resetSystem(DEFAULT_FADE_FRAME);
-                mState = EState_Guard;
+                RP_GET_INSTANCE(RPSndAudioMgr)->resetSystem(cDefaultFadeFrame);
+                mState = cState_Guard;
 
-            } else if (mState == EState_ReturnToMenu ||
-                       mState == EState_Shutdown) {
+            } else if (mState == cState_ReturnToMenu ||
+                       mState == cState_Shutdown) {
 
-                setFadeColor(DEFAULT_FADE_COLOR);
+                setFadeColor(cDefaultFadeColor);
 
                 RP_GET_INSTANCE(RPSndAudioMgr)
-                    ->shutdownSystem(DEFAULT_FADE_FRAME);
+                    ->shutdownSystem(cDefaultFadeFrame);
             }
         }
     }

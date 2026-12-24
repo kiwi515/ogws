@@ -30,9 +30,9 @@ RP_SINGLETON_IMPL_EX(RPSysSceneCreator);
 const RPSysSceneCreator::SceneEntry RPSysSceneCreator::cSceneEntrySet[] = {
 // clang-format off
 #if defined(PACK_SPORTS)
-    {cSceneID_RPSportsPackBootScene,        cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Title,   cAudioType_Common,  "RPCommon/",             /* Logo                         */ "ロゴ"},
-    {cSceneID_RPSportsPlayerSelectScene,    cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Menu,    cAudioType_Common,  "RPCommon/",             /* Player Select                */ "プレイヤーセレクト"},
-    {cSceneID_RPSportsNunchukCheckScene,    cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu, cAudioType_Scene,   "RPCommon/",             /* Nunchuk Check                */ "ヌンチャクチェック"},
+    {cSceneID_PackBootScene,                cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Title,   cAudioType_Common,  "RPCommon/",             /* Logo                         */ "ロゴ"},
+    {cSceneID_PlayerSelectScene,            cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Menu,    cAudioType_Common,  "RPCommon/",             /* Player Select                */ "プレイヤーセレクト"},
+    {cSceneID_NunchukCheckScene,            cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu, cAudioType_Scene,   "RPCommon/",             /* Nunchuk Check                */ "ヌンチャクチェック"},
     {cSceneID_RPBsbScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPBsbScene/",           /* Baseball                     */ "野球"},
     {cSceneID_RPBowScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPBowScene/",           /* Bowling                      */ "ボウリング"},
     {cSceneID_RPGolScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPGolScene/",           /* Golf                         */ "ゴルフ"},
@@ -48,9 +48,9 @@ const RPSysSceneCreator::SceneEntry RPSysSceneCreator::cSceneEntrySet[] = {
 #endif
     
 #if defined(PACK_PARTY)
-    {cSceneID_RPPartyPackBootScene,         cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Title,   cAudioType_Common,  "RPPartyCommon/",        /* Logo                         */ "ロゴ"},
-    {cSceneID_RPPartyPlayerSelectScene,     cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Menu,    cAudioType_Common,  "RPPartyCommon/",        /* Player Select                */ "プレイヤーセレクト"},
-    {cSceneID_RPPartyNunchukCheckScene,     cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu, cAudioType_Scene,   "RPPartyCommon/",        /* Nunchuk Check                */ "ヌンチャクチェック"},
+    {cSceneID_PackBootScene,                cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Title,   cAudioType_Common,  "RPPartyCommon/",        /* Logo                         */ "ロゴ"},
+    {cSceneID_PlayerSelectScene,            cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Menu,    cAudioType_Common,  "RPPartyCommon/",        /* Player Select                */ "プレイヤーセレクト"},
+    {cSceneID_NunchukCheckScene,            cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu, cAudioType_Scene,   "RPPartyCommon/",        /* Nunchuk Check                */ "ヌンチャクチェック"},
     {cSceneID_RPFshScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPFshScene/",           /* Fishing                      */ "釣り"},
     {cSceneID_RPHkyScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPHkyScene/",           /* Hockey                       */ "ホッケー"},
     {cSceneID_RPDucScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPDucScene/",           /* Shooting                     */ "射撃"},
@@ -502,6 +502,7 @@ RPSysScene* RPSysSceneCreator::createPartyScene(s32 sceneID) {
  */
 RPSysScene* RPSysSceneCreator::createAllPackScene(s32 sceneID) {
     switch (sceneID) {
+#if defined(PACK_SPORTS)
     case cSceneID_RPSportsPackBootScene: {
         return new RPSportsPackBootScene();
     }
@@ -513,6 +514,7 @@ RPSysScene* RPSysSceneCreator::createAllPackScene(s32 sceneID) {
     case cSceneID_RPSportsNunchukCheckScene: {
         return new RPSportsNunchukCheckScene();
     }
+#endif
 
     default: {
         RP_PANIC("next scene none (%d)", sceneID);

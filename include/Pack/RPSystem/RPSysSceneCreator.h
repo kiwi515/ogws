@@ -113,6 +113,17 @@ public:
         cSceneID_RPOchDebugScene,       //!< Orchestra Debug
         cSceneID_RPOchSelectScene,      //!< Orchestra Music Select
 #endif
+
+    // Aliases for system scenes
+#if defined(PACK_SPORTS)
+        cSceneID_PackBootScene = cSceneID_RPSportsPackBootScene,
+        cSceneID_PlayerSelectScene = cSceneID_RPSportsPlayerSelectScene,
+        cSceneID_NunchukCheckScene = cSceneID_RPSportsNunchukCheckScene,
+#elif defined(PACK_PARTY)
+        cSceneID_PackBootScene = cSceneID_RPPartyPackBootScene,
+        cSceneID_PlayerSelectScene = cSceneID_RPPartyPlayerSelectScene,
+        cSceneID_NunchukCheckScene = cSceneID_RPPartyNunchukCheckScene,
+#endif
     };
 
     /**

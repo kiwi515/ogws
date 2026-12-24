@@ -14,12 +14,6 @@
 #define RP_COMMON_SOUND_PATH "Sound/RPPartyCommon/rp_Common_Party.brsar"
 #endif
 
-#if defined(PACK_SPORTS)
-#define RP_BOOT_SCENE_ID RPSysSceneCreator::cSceneID_RPSportsPackBootScene
-#elif defined(PACK_PARTY)
-#define RP_BOOT_SCENE_ID RPSysSceneCreator::cSceneID_RPPartyPackBootScene
-#endif
-
 /**
  * @brief Updates this scene's state during the load process
  */
@@ -232,7 +226,7 @@ void RPSysScene::loadResourceFunc(void* pArg) {
             ->openArchive(RP_COMMON_SOUND_PATH, NULL,
                           EGG::ArcPlayer::SARC_STORAGE_DVD, NULL);
 
-        if (p->getSceneID() == RP_BOOT_SCENE_ID) {
+        if (p->getSceneID() == RPSysSceneCreator::cSceneID_PackBootScene) {
             RP_GET_INSTANCE(RPSndAudioMgr)->loadGroup("GROUP_LOGO");
         } else {
             RP_GET_INSTANCE(RPSndAudioMgr)->loadGroup("GROUP_COMMON_01");
