@@ -212,7 +212,7 @@ void Stream::write_float(f32 value) {
 }
 
 #if defined(VERSION_RSPE01_01)
-DECOMP_FORCEACTIVE(eggStream_cpp_1,
+DECOMP_FORCEACTIVE(eggStream_cpp,
                   "%s");
 #endif
 
@@ -433,7 +433,7 @@ const char* Stream::readString(char* pDst, int maxLen) {
     return pDst;
 }
 
-DECOMP_FORCEACTIVE(eggStream_cpp_2,
+DECOMP_FORCEACTIVE(eggStream_cpp,
                   "buffer overflow\n[%s]\n",
                   "# %s\r\n",
                   "{\r\n",
@@ -520,7 +520,7 @@ void Stream::copyToTextBuffer() {
 #endif
 }
 
-DECOMP_FORCEACTIVE(eggStream_cpp_2,
+DECOMP_FORCEACTIVE(eggStream_cpp,
                   "isBeginGroup is out of support\n",
                   "isEndGroup is out of support\n");
 

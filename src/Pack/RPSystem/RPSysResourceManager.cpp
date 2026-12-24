@@ -77,6 +77,7 @@ RPSysResourceManager::RPSysResourceManager() {
     NW4R_UT_LIST_INIT(mFileList, RPSysFile);
 
     mpFileNameBuffer = new char[RPSysFile::cPathMax];
+    RP_ASSERT(mpFileNameBuffer != NULL);
 }
 
 /**
@@ -85,39 +86,20 @@ RPSysResourceManager::RPSysResourceManager() {
 RPSysResourceManager::~RPSysResourceManager() {}
 
 /**
- * @brief Gets the path to the common asset folder for the specified scene
- *
- * @param[out] pBuffer Path output buffer
- * @param maxlen Output buffer size
- * @param id Scene ID (defaults to the current scene)
- */
-void RPSysResourceManager::GetGameCommonPath(char* pBuffer, u32 /* maxlen */,
-                                             s32 id) {
-    RP_ASSERT(pBuffer != NULL);
-
-    RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
-    RP_ASSERT(pSceneCreator != NULL);
-
-    std::strcpy(pBuffer, "Common/");
-    std::strcat(pBuffer, pSceneCreator->getResDirName(id));
-}
-
-/**
  * @brief Loads the common asset archive for the specified scene
+ * @details A scene id of -1 will select the current scene.
  *
- * @param id Scene ID (defaults to the current scene)
+ * @param id Scene ID
  * @param pHeap Heap to use for allocations (defaults to the current heap)
  */
 EGG::Archive* RPSysResourceManager::LoadGameCommonArchive(s32 id,
                                                           EGG::Heap* pHeap) {
+    RP_ASSERT(spInstance != NULL);
 
-    RP_GET_INSTANCE(RPSysResourceManager)
-        ->GetGameCommonPath(
-            RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-            RPSysFile::cPathMax, id);
+    spInstance->GetGameCommonPath(spInstance->mpFileNameBuffer,
+                                  RPSysFile::cPathMax, id);
 
-    std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                "common.carc");
+    std::strcat(spInstance->mpFileNameBuffer, "common.carc");
 
     if (pHeap == NULL) {
         pHeap = EGG::Heap::getCurrentHeap();
@@ -125,54 +107,30 @@ EGG::Archive* RPSysResourceManager::LoadGameCommonArchive(s32 id,
     RP_ASSERT(pHeap != NULL);
 
     void* pArcBinary =
-        RP_GET_INSTANCE(RPSysResourceManager)
-            ->LoadCompressed(
-                RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer, pHeap);
+        spInstance->LoadCompressed(spInstance->mpFileNameBuffer, pHeap);
     RP_ASSERT(pArcBinary != NULL);
 
     EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pHeap);
     RP_ASSERT(pArchive != NULL);
 
     return pArchive;
-}
-
-/**
- * @brief Gets the path to the local asset folder for the specified scene
- *
- * @param[out] pBuffer Path output buffer
- * @param maxlen Output buffer size
- * @param id Scene ID (defaults to the current scene)
- */
-void RPSysResourceManager::GetGameLocalPath(char* pBuffer, u32 /* maxlen */,
-                                            s32 id) {
-    RP_ASSERT(pBuffer != NULL);
-
-    RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
-    RP_ASSERT(pSceneCreator != NULL);
-    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
-    RP_ASSERT(pProjectLocal != NULL);
-
-    pBuffer[0] = '\0';
-    pProjectLocal->appendLocalDirectory(pBuffer);
-
-    std::strcat(pBuffer, pSceneCreator->getResDirName(id));
 }
 
 /**
  * @brief Loads the local asset archive for the specified scene
+ * @details A scene id of -1 will select the current scene.
  *
- * @param id Scene ID (defaults to the current scene)
+ * @param id Scene ID
  * @param pHeap Heap to use for allocations (defaults to the current heap)
  */
 EGG::Archive* RPSysResourceManager::LoadGameLocalArchive(s32 id,
                                                          EGG::Heap* pHeap) {
-    RP_GET_INSTANCE(RPSysResourceManager)
-        ->GetGameLocalPath(
-            RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-            RPSysFile::cPathMax, id);
+    RP_ASSERT(spInstance != NULL);
 
-    std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                "local.carc");
+    spInstance->GetGameLocalPath(spInstance->mpFileNameBuffer,
+                                 RPSysFile::cPathMax, id);
+
+    std::strcat(spInstance->mpFileNameBuffer, "local.carc");
 
     if (pHeap == NULL) {
         pHeap = EGG::Heap::getCurrentHeap();
@@ -180,33 +138,13 @@ EGG::Archive* RPSysResourceManager::LoadGameLocalArchive(s32 id,
     RP_ASSERT(pHeap != NULL);
 
     void* pArcBinary =
-        RP_GET_INSTANCE(RPSysResourceManager)
-            ->LoadCompressed(
-                RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer, pHeap);
+        spInstance->LoadCompressed(spInstance->mpFileNameBuffer, pHeap);
     RP_ASSERT(pArcBinary != NULL);
 
     EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pHeap);
     RP_ASSERT(pArchive != NULL);
 
     return pArchive;
-}
-
-/**
- * @brief Gets the path to the stage asset folder for the specified scene
- *
- * @param[out] pBuffer Path output buffer
- * @param maxlen Output buffer size
- * @param id Scene ID (defaults to the current scene)
- */
-void RPSysResourceManager::GetGameStagePath(char* pBuffer, u32 /* maxlen */,
-                                            s32 id) {
-    RP_ASSERT(pBuffer != NULL);
-
-    RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
-    RP_ASSERT(pSceneCreator != NULL);
-
-    std::strcpy(pBuffer, "Stage/");
-    std::strcat(pBuffer, pSceneCreator->getResDirName(id));
 }
 
 /**
@@ -215,19 +153,18 @@ void RPSysResourceManager::GetGameStagePath(char* pBuffer, u32 /* maxlen */,
  * @param pName Archive name
  */
 EGG::Archive* RPSysResourceManager::LoadGameStageArchive(const char* pName) {
-    RP_GET_INSTANCE(RPSysResourceManager)
-        ->GetGameStagePath(
-            RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-            RPSysFile::cPathMax);
-    std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer, pName);
+    RP_ASSERT(spInstance != NULL);
+
+    spInstance->GetGameStagePath(spInstance->mpFileNameBuffer,
+                                 RPSysFile::cPathMax);
+
+    std::strcat(spInstance->mpFileNameBuffer, pName);
 
     EGG::Heap* pHeap = EGG::Heap::getCurrentHeap();
     RP_ASSERT(pHeap != NULL);
 
     void* pArcBinary =
-        RP_GET_INSTANCE(RPSysResourceManager)
-            ->LoadCompressed(
-                RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer, pHeap);
+        spInstance->LoadCompressed(spInstance->mpFileNameBuffer, pHeap);
     RP_ASSERT(pArcBinary != NULL);
 
     EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pHeap);
@@ -250,7 +187,7 @@ void* RPSysResourceManager::GetFileFromArchive(EGG::Archive* pArchive,
 
     EGG::Archive::FileInfo fileInfo;
     void* pFile = pArchive->getFile(pName, &fileInfo);
-    RP_ASSERT(pFile != NULL);
+    RP_ASSERT_MSG(pFile != NULL, "Not found '%s'.\n", pName);
 
     if (pSize != NULL) {
         *pSize = fileInfo.getLength();
@@ -265,7 +202,10 @@ void* RPSysResourceManager::GetFileFromArchive(EGG::Archive* pArchive,
  * @param pName Message file name
  */
 void* RPSysResourceManager::GetMessageResource(const char* pName) {
-    return GetFileFromArchive(GetMessageArchive(), pName);
+    RP_ASSERT(pName != NULL);
+    RP_ASSERT(spInstance != NULL);
+
+    return GetFileFromArchive(spInstance->mpMessageArchive, pName);
 }
 
 /**
@@ -273,9 +213,11 @@ void* RPSysResourceManager::GetMessageResource(const char* pName) {
  *
  * @param pPath Path to examine
  */
-
 bool RPSysResourceManager::IsExist(const char* pPath) {
+    RP_ASSERT(pPath != NULL);
+
     EGG::DvdFile f;
+
 #if defined(VERSION_RSPE01_00)
     return f.open(pPath);
 #elif defined(VERSION_RSPE01_01)
@@ -290,6 +232,8 @@ bool RPSysResourceManager::IsExist(const char* pPath) {
  * @param pFile File to remove
  */
 void RPSysResourceManager::RemoveFromFileList(RPSysFile* pFile) {
+    RP_ASSERT(pFile != NULL);
+
     nw4r::ut::List_Remove(&mFileList, pFile);
 }
 
@@ -297,8 +241,11 @@ void RPSysResourceManager::RemoveFromFileList(RPSysFile* pFile) {
  * @brief Loads all archives and other assets with static lifetime
  */
 void RPSysResourceManager::LoadStaticArchives() {
+    EGG::Heap* pHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
-    EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+
+    RP_ASSERT(pHeap != NULL);
+    RP_ASSERT(pProjectLocal != NULL);
 
     mpStaticCommonArchive =
         LoadStaticCommonArchive(cStaticDirNames[pProjectLocal->getPackType()]);
@@ -306,8 +253,13 @@ void RPSysResourceManager::LoadStaticArchives() {
     mpStaticLocalArchive =
         LoadStaticLocalArchive(cStaticDirNames[pProjectLocal->getPackType()]);
 
+    RP_ASSERT(mpStaticCommonArchive != NULL);
+    RP_ASSERT(mpStaticLocalArchive != NULL);
+
 #if defined(PACK_SPORTS)
-    mpAppMiiManager = new (pResHeap) RPSportsAppMiiManager(pResHeap);
+    mpAppMiiManager = new (pHeap) RPSportsAppMiiManager(pHeap);
+    RP_ASSERT(mpAppMiiManager != NULL);
+
     mpAppMiiManager->LoadResource();
 #endif
 
@@ -315,65 +267,41 @@ void RPSysResourceManager::LoadStaticArchives() {
     LoadFontArchive();
 
     RPSysKokeshiManager* pKokeshiManager = RP_GET_INSTANCE(RPSysKokeshiManager);
+    RP_ASSERT(pKokeshiManager != NULL);
+
 #if defined(PACK_SPORTS)
-    pKokeshiManager->SetBodyManager(new (pResHeap) RPSportsBodyManager());
+    pKokeshiManager->SetBodyManager(new (pHeap) RPSportsBodyManager());
 #elif defined(PACK_PARTY)
-    pKokeshiManager->SetBodyManager(new (pResHeap) RPPartyBodyManager());
+    pKokeshiManager->SetBodyManager(new (pHeap) RPPartyBodyManager());
 #endif
 
-    RP_GET_INSTANCE(RPSysFontManager)->LoadResFonts();
-}
+    RPSysFontManager* pFontManager = RP_GET_INSTANCE(RPSysFontManager);
+    RP_ASSERT(pFontManager != NULL);
 
-/**
- * @brief Loads the specified file and adds it to the resource cache
- * @details If the file has already been cached, this function does nothing.
- *
- * @param pPath File path
- * @param pHeap Heap to use for allocations
- */
-void RPSysResourceManager::LoadCachedFile(const char* pPath, EGG::Heap* pHeap) {
-    RPSysFile* pFile = FindFromCacheList(pPath);
-    if (pFile != NULL) {
-        return;
-    }
-
-    s32 fileSize = 0;
-    u8* pFileData =
-        LoadFromDVD(pPath, pHeap, EGG::DvdRipper::ALLOC_DIR_TAIL, &fileSize);
-
-    RP_ASSERT(pFileData != NULL);
-
-    DCFlushRange(pFileData, fileSize);
-    AddToCacheList(pPath, fileSize, pFileData, pHeap);
+    pFontManager->LoadResFonts();
 }
 
 /**
  * @brief Loads all archives designated for cached access
  */
 void RPSysResourceManager::LoadCacheArchives() {
-    EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
-    RP_ASSERT(pResHeap != NULL);
+    EGG::Heap* pHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pHeap != NULL);
 
     for (int i = 0; i < static_cast<int>(ARRAY_SIZE(cCachedSceneSet)); i++) {
-        GetGameCommonPath(
-            RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-            RPSysFile::cPathMax, cCachedSceneSet[i]);
+        GetGameCommonPath(spInstance->mpFileNameBuffer, RPSysFile::cPathMax,
+                          cCachedSceneSet[i]);
 
-        std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                    "common.carc");
-        LoadCachedFile(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                       pResHeap);
+        std::strcat(spInstance->mpFileNameBuffer, "common.carc");
+        LoadCachedFile(spInstance->mpFileNameBuffer, pHeap);
 
         // Local archives in Wii Play are small enough to also cache
 #if defined(PACK_PARTY)
-        GetGameLocalPath(
-            RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-            RPSysFile::cPathMax, cCachedSceneSet[i]);
+        GetGameLocalPath(spInstance->mpFileNameBuffer, RPSysFile::cPathMax,
+                         cCachedSceneSet[i]);
 
-        std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                    "local.carc");
-        LoadCachedFile(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                       pResHeap);
+        std::strcat(spInstance->mpFileNameBuffer, "local.carc");
+        LoadCachedFile(spInstance->mpFileNameBuffer, pHeap);
 #endif
     }
 }
@@ -382,20 +310,18 @@ void RPSysResourceManager::LoadCacheArchives() {
  * @brief Loads the archive containing all kokeshi assets
  */
 void RPSysResourceManager::LoadKokeshiArchive() {
-    EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
-    RP_ASSERT(pResHeap != NULL);
+    RP_ASSERT(spInstance != NULL);
 
-    std::strcpy(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                cKokeshiArchivePath);
+    EGG::Heap* pHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pHeap != NULL);
+
+    std::strcpy(spInstance->mpFileNameBuffer, cKokeshiArchivePath);
 
     void* pArcBinary =
-        RP_GET_INSTANCE(RPSysResourceManager)
-            ->LoadCompressed(
-                RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                pResHeap);
+        spInstance->LoadCompressed(spInstance->mpFileNameBuffer, pHeap);
     RP_ASSERT(pArcBinary != NULL);
 
-    mpKokeshiArchive = EGG::Archive::mount(pArcBinary, pResHeap);
+    mpKokeshiArchive = EGG::Archive::mount(pArcBinary, pHeap);
     RP_ASSERT(mpKokeshiArchive != NULL);
 }
 
@@ -436,10 +362,11 @@ void RPSysResourceManager::GetStaticSoundLocalPath(char* pBuffer,
 
 /**
  * @brief Gets the path to the common sound folder for the specified scene
+ * @details A scene id of -1 will select the current scene.
  *
  * @param[out] pBuffer Path output buffer
  * @param maxlen Output buffer size
- * @param id Scene ID (defaults to the current scene)
+ * @param id Scene ID
  */
 void RPSysResourceManager::GetGameSoundCommonPath(char* pBuffer,
                                                   u32 /* maxlen */, s32 id) {
@@ -454,10 +381,11 @@ void RPSysResourceManager::GetGameSoundCommonPath(char* pBuffer,
 
 /**
  * @brief Gets the path to the local sound folder for the specified scene
+ * @details A scene id of -1 will select the current scene.
  *
  * @param[out] pBuffer Path output buffer
  * @param maxlen Output buffer size
- * @param id Scene ID (defaults to the current scene)
+ * @param id Scene ID
  */
 void RPSysResourceManager::GetGameSoundLocalPath(char* pBuffer,
                                                  u32 /* maxlen */, s32 id) {
@@ -465,47 +393,13 @@ void RPSysResourceManager::GetGameSoundLocalPath(char* pBuffer,
 
     RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
     RP_ASSERT(pSceneCreator != NULL);
+
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
     RP_ASSERT(pProjectLocal != NULL);
 
     std::strcpy(pBuffer, "Sound/");
     std::strcat(pBuffer, pSceneCreator->getResDirName(id));
     pProjectLocal->appendLocalDirectory(pBuffer);
-}
-
-/**
- * @brief Loads the local archive in the specified static asset directory
- *
- * @param pStaticDir Static asset directory
- */
-EGG::Archive*
-RPSysResourceManager::LoadStaticLocalArchive(const char* pStaticDir) {
-    RP_ASSERT(pStaticDir != NULL);
-
-    RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
-    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
-    RP_ASSERT(pProjectLocal != NULL);
-
-    mpFileNameBuffer[0] = '\0';
-    pProjectLocal->appendLocalDirectory(mpFileNameBuffer);
-
-    std::strcat(mpFileNameBuffer, pStaticDir);
-    std::strcat(mpFileNameBuffer, "local.carc");
-
-    EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
-    RP_ASSERT(pResHeap != NULL);
-
-    void* pArcBinary =
-        RP_GET_INSTANCE(RPSysResourceManager)
-            ->LoadCompressed(
-                RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                pResHeap);
-    RP_ASSERT(pArcBinary != NULL);
-
-    EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pResHeap);
-    RP_ASSERT(pArchive != NULL);
-
-    return pArchive;
 }
 
 /**
@@ -521,13 +415,47 @@ RPSysResourceManager::LoadStaticCommonArchive(const char* pStaticDir) {
     std::strcat(mpFileNameBuffer, pStaticDir);
     std::strcat(mpFileNameBuffer, "common.carc");
 
-    EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
-    RP_ASSERT(pResHeap != NULL);
+    EGG::Heap* pHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pHeap != NULL);
 
-    void* pArcBinary = LoadCompressed(mpFileNameBuffer, pResHeap);
+    void* pArcBinary = LoadCompressed(mpFileNameBuffer, pHeap);
     RP_ASSERT(pArcBinary != NULL);
 
-    EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pResHeap);
+    EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pHeap);
+    RP_ASSERT(pArchive != NULL);
+
+    return pArchive;
+}
+
+/**
+ * @brief Loads the local archive in the specified static asset directory
+ *
+ * @param pStaticDir Static asset directory
+ */
+EGG::Archive*
+RPSysResourceManager::LoadStaticLocalArchive(const char* pStaticDir) {
+    RP_ASSERT(pStaticDir != NULL);
+
+    RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
+    RP_ASSERT(pSceneCreator != NULL);
+
+    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
+
+    mpFileNameBuffer[0] = '\0';
+    pProjectLocal->appendLocalDirectory(mpFileNameBuffer);
+
+    std::strcat(mpFileNameBuffer, pStaticDir);
+    std::strcat(mpFileNameBuffer, "local.carc");
+
+    EGG::Heap* pHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pHeap != NULL);
+
+    void* pArcBinary =
+        spInstance->LoadCompressed(spInstance->mpFileNameBuffer, pHeap);
+    RP_ASSERT(pArcBinary != NULL);
+
+    EGG::Archive* pArchive = EGG::Archive::mount(pArcBinary, pHeap);
     RP_ASSERT(pArchive != NULL);
 
     return pArchive;
@@ -538,55 +466,28 @@ DECOMP_FORCEACTIVE(RPSysResourceManager_cpp,
                    "local.carc");
 
 /**
- * @brief Loads the archive containing all message data
+ * @brief Loads the specified file and adds it to the resource cache
+ * @details If the file has already been cached, this function does nothing.
+ *
+ * @param pPath File path
+ * @param pHeap Heap to use for allocations
  */
-void RPSysResourceManager::LoadMessageArchive() {
-    EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
-    RP_ASSERT(pResHeap != NULL);
-    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
-    RP_ASSERT(pProjectLocal != NULL);
+void RPSysResourceManager::LoadCachedFile(const char* pPath, EGG::Heap* pHeap) {
+    RP_ASSERT(pPath != NULL);
 
-    RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer[0] = '\0';
-    pProjectLocal->appendLocalDirectory(
-        RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer);
-    std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                "Message/message.carc");
+    RPSysFile* pFile = FindFromCacheList(pPath);
+    if (pFile != NULL) {
+        return;
+    }
 
-    void* pArcBinary =
-        RP_GET_INSTANCE(RPSysResourceManager)
-            ->LoadCompressed(
-                RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                pResHeap);
-    RP_ASSERT(pArcBinary != NULL);
+    s32 fileSize = 0;
+    u8* pFileData =
+        LoadFromDVD(pPath, pHeap, EGG::DvdRipper::ALLOC_DIR_TAIL, &fileSize);
 
-    mpMessageArchive = EGG::Archive::mount(pArcBinary, pResHeap);
-    RP_ASSERT(mpMessageArchive != NULL);
-}
+    RP_ASSERT(pFileData != NULL);
 
-/**
- * @brief Loads the archive containing all font data
- */
-void RPSysResourceManager::LoadFontArchive() {
-    EGG::Heap* pResHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
-    RP_ASSERT(pResHeap != NULL);
-    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
-    RP_ASSERT(pProjectLocal != NULL);
-
-    RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer[0] = '\0';
-    pProjectLocal->appendLocalDirectory(
-        RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer);
-    std::strcat(RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                "Font/font.carc");
-
-    void* pArcBinary =
-        RP_GET_INSTANCE(RPSysResourceManager)
-            ->LoadCompressed(
-                RP_GET_INSTANCE(RPSysResourceManager)->mpFileNameBuffer,
-                pResHeap);
-    RP_ASSERT(pArcBinary != NULL);
-
-    mpFontArchive = EGG::Archive::mount(pArcBinary, pResHeap);
-    RP_ASSERT(mpFontArchive != NULL);
+    DCFlushRange(pFileData, fileSize);
+    AddToCacheList(pPath, fileSize, pFileData, pHeap);
 }
 
 /**
@@ -632,6 +533,7 @@ u8* RPSysResourceManager::LoadCompressed(const char* pPath, EGG::Heap* pHeap) {
     else {
         u8* pFileData = LoadFromDVD(pPath, pHeap,
                                     EGG::DvdRipper::ALLOC_DIR_HEAD, &fileSize);
+        RP_ASSERT(pFileData != NULL);
 
         s32 expandSize = 0;
         u8* pExpandData =
@@ -665,10 +567,12 @@ u8* RPSysResourceManager::LoadFromDVD(const char* pPath, EGG::Heap* pHeap,
 
 #if defined(VERSION_RSPE01_00)
     if (!f.open(pPath)) {
+        RP_PANIC("Not found '%s'.\n", pPath);
         return NULL;
     }
 #elif defined(VERSION_RSPE01_01)
     if (!f.open(pPath, GetMultiHandle())) {
+        RP_PANIC("Not found '%s'.\n", pPath);
         return NULL;
     }
 #endif
@@ -687,19 +591,55 @@ u8* RPSysResourceManager::LoadFromDVD(const char* pPath, EGG::Heap* pHeap,
     u8* pBuffer = new (pHeap, align) u8[fileSize];
 
     if (pBuffer == NULL) {
+        RP_PANIC("Not enough memory for %s.\n", pPath);
         return NULL;
     }
 
-    return EGG::DvdRipper::loadToMainRAM(&f, pBuffer, pHeap,
-                                         EGG::DvdRipper::ALLOC_DIR_HEAD);
+    u8* pData = EGG::DvdRipper::loadToMainRAM(&f, pBuffer, pHeap,
+                                              EGG::DvdRipper::ALLOC_DIR_HEAD);
+
+    RP_ASSERT_MSG(pData != NULL, "Can't read '%s'.\n", pPath);
+
+    return pData;
 }
 
-DECOMP_FORCEACTIVE(RPSysResourceManager_cpp_1,
-                   "/",
-                   "Effect/",
-                   "Stage/",
-                   "",
-                   "Common/");
+/**
+ * @brief Decompresses the contents of the specified data
+ * @details If the data is not compressed, this function returns the
+ * original file contents
+ *
+ * @param pData File data
+ * @param size Data size
+ * @param[out] pExpandSize The data size after decompression
+ * @param pHeap Heap to use for allocations
+ * @return Decompressed data
+ */
+u8* RPSysResourceManager::ExpandCompressed(u8* pData, s32 size,
+                                           s32* pExpandSize,
+                                           EGG::Heap* pHeap) const {
+    RP_ASSERT(pData != NULL);
+    RP_ASSERT(pExpandSize != NULL);
+
+    u8* pExpandData = NULL;
+
+    if (EGG::Decomp::checkCompressed(pData) != EGG::Decomp::cCompress_None) {
+        *pExpandSize = EGG::Decomp::getExpandSize(pData);
+
+        pExpandData = new (pHeap, 32) u8[*pExpandSize];
+        RP_ASSERT(pExpandData != NULL);
+
+        EGG::Decomp::decode(pData, pExpandData);
+    } else {
+        *pExpandSize = size;
+
+        pExpandData = new (pHeap, 32) u8[*pExpandSize];
+        RP_ASSERT(pExpandData != NULL);
+
+        std::memcpy(pExpandData, pData, *pExpandSize);
+    }
+
+    return pExpandData;
+}
 
 /**
  * @brief Searches the decompressed files for the provided filepath
@@ -768,37 +708,120 @@ void RPSysResourceManager::AddToCacheList(const char* pPath, s32 size,
 }
 
 /**
- * @brief Decompresses the contents of the specified data
- * @details If the data is not compressed, this function returns the
- * original file contents
- *
- * @param pData File data
- * @param size Data size
- * @param[out] pExpandSize The data size after decompression
- * @param pHeap Heap to use for allocations
- * @return Decompressed data
+ * @brief Loads the archive containing all message data
  */
-u8* RPSysResourceManager::ExpandCompressed(u8* pData, s32 size,
-                                           s32* pExpandSize,
-                                           EGG::Heap* pHeap) const {
-    RP_ASSERT(pData != NULL);
-    RP_ASSERT(pExpandSize != NULL);
+void RPSysResourceManager::LoadMessageArchive() {
+    RP_ASSERT(spInstance != NULL);
 
-    u8* pExpandData = NULL;
+    EGG::Heap* pHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pHeap != NULL);
 
-    if (EGG::Decomp::checkCompressed(pData) != EGG::Decomp::cCompress_None) {
-        *pExpandSize = EGG::Decomp::getExpandSize(pData);
-        pExpandData = new (pHeap, 32) u8[*pExpandSize];
-        RP_ASSERT(pExpandData != NULL);
+    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
 
-        EGG::Decomp::decode(pData, pExpandData);
-    } else {
-        *pExpandSize = size;
-        pExpandData = new (pHeap, 32) u8[*pExpandSize];
-        RP_ASSERT(pExpandData != NULL);
+    spInstance->mpFileNameBuffer[0] = '\0';
 
-        std::memcpy(pExpandData, pData, *pExpandSize);
-    }
+    pProjectLocal->appendLocalDirectory(spInstance->mpFileNameBuffer);
+    std::strcat(spInstance->mpFileNameBuffer, "Message/message.carc");
 
-    return pExpandData;
+    void* pArcBinary =
+        spInstance->LoadCompressed(spInstance->mpFileNameBuffer, pHeap);
+    RP_ASSERT(pArcBinary != NULL);
+
+    mpMessageArchive = EGG::Archive::mount(pArcBinary, pHeap);
+    RP_ASSERT(mpMessageArchive != NULL);
 }
+
+/**
+ * @brief Loads the archive containing all font data
+ */
+void RPSysResourceManager::LoadFontArchive() {
+    RP_ASSERT(spInstance != NULL);
+
+    EGG::Heap* pHeap = RP_GET_INSTANCE(RPSysSystem)->getResourceHeap();
+    RP_ASSERT(pHeap != NULL);
+
+    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
+
+    spInstance->mpFileNameBuffer[0] = '\0';
+
+    pProjectLocal->appendLocalDirectory(spInstance->mpFileNameBuffer);
+    std::strcat(spInstance->mpFileNameBuffer, "Font/font.carc");
+
+    void* pArcBinary =
+        spInstance->LoadCompressed(spInstance->mpFileNameBuffer, pHeap);
+    RP_ASSERT(pArcBinary != NULL);
+
+    mpFontArchive = EGG::Archive::mount(pArcBinary, pHeap);
+    RP_ASSERT(mpFontArchive != NULL);
+}
+
+/**
+ * @brief Gets the path to the common asset folder for the specified scene
+ * @details A scene id of -1 will select the current scene.
+ *
+ * @param[out] pBuffer Path output buffer
+ * @param maxlen Output buffer size
+ * @param id Scene ID
+ */
+void RPSysResourceManager::GetGameCommonPath(char* pBuffer, u32 /* maxlen */,
+                                             s32 id) {
+    RP_ASSERT(pBuffer != NULL);
+
+    RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
+    RP_ASSERT(pSceneCreator != NULL);
+
+    std::strcpy(pBuffer, "Common/");
+    std::strcat(pBuffer, pSceneCreator->getResDirName(id));
+}
+
+/**
+ * @brief Gets the path to the local asset folder for the specified scene
+ * @details A scene id of -1 will select the current scene.
+ *
+ * @param[out] pBuffer Path output buffer
+ * @param maxlen Output buffer size
+ * @param id Scene ID
+ */
+void RPSysResourceManager::GetGameLocalPath(char* pBuffer, u32 /* maxlen */,
+                                            s32 id) {
+    RP_ASSERT(pBuffer != NULL);
+
+    RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
+    RP_ASSERT(pSceneCreator != NULL);
+
+    RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
+    RP_ASSERT(pProjectLocal != NULL);
+
+    pBuffer[0] = '\0';
+    pProjectLocal->appendLocalDirectory(pBuffer);
+
+    std::strcat(pBuffer, pSceneCreator->getResDirName(id));
+}
+
+/**
+ * @brief Gets the path to the stage asset folder for the specified scene
+ * @details A scene id of -1 will select the current scene.
+ *
+ * @param[out] pBuffer Path output buffer
+ * @param maxlen Output buffer size
+ * @param id Scene ID
+ */
+void RPSysResourceManager::GetGameStagePath(char* pBuffer, u32 /* maxlen */,
+                                            s32 id) {
+    RP_ASSERT(pBuffer != NULL);
+
+    RPSysSceneCreator* pSceneCreator = RP_GET_INSTANCE(RPSysSceneCreator);
+    RP_ASSERT(pSceneCreator != NULL);
+
+    std::strcpy(pBuffer, "Stage/");
+    std::strcat(pBuffer, pSceneCreator->getResDirName(id));
+}
+
+DECOMP_FORCEACTIVE(RPSysResourceManager_cpp,
+                   "/",
+                   "Effect/",
+                   "Stage/",
+                   "",
+                   "Common/");

@@ -16,7 +16,7 @@ Matrix34f Matrix34f::ident(1.0f, 0.0f, 0.0f, 0.0f,
 DECOMP_FORCEACTIVE_DTOR(eggMatrix_cpp,
                         Quatf);
 
-DECOMP_FORCELITERAL(eggMatrix_cpp_1,
+DECOMP_FORCELITERAL(eggMatrix_cpp,
                     1.0f, 2.0f, 0.0f);
 
 Matrix34f::Matrix34f(f32 m00, f32 m01, f32 m02, f32 m03, f32 m10, f32 m11,

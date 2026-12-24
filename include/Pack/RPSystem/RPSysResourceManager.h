@@ -35,49 +35,24 @@ class RPSysResourceManager {
 
 public:
     /**
-     * @brief Gets the path to the common asset folder for the specified scene
-     *
-     * @param[out] pBuffer Path output buffer
-     * @param maxlen Output buffer size
-     * @param id Scene ID (defaults to the current scene)
-     */
-    void GetGameCommonPath(char* pBuffer, u32 maxlen, s32 id = -1);
-
-    /**
      * @brief Loads the common asset archive for the specified scene
+     * @details A scene id of -1 will select the current scene.
      *
-     * @param id Scene ID (defaults to the current scene)
+     * @param id Scene ID
      * @param pHeap Heap to use for allocations
      */
     static EGG::Archive* LoadGameCommonArchive(s32 id = -1,
                                                EGG::Heap* pHeap = NULL);
 
     /**
-     * @brief Gets the path to the local asset folder for the specified scene
-     *
-     * @param[out] pBuffer Path output buffer
-     * @param maxlen Output buffer size
-     * @param id Scene ID (defaults to the current scene)
-     */
-    void GetGameLocalPath(char* pBuffer, u32 maxlen, s32 id = -1);
-
-    /**
      * @brief Loads the local asset archive for the specified scene
+     * @details A scene id of -1 will select the current scene.
      *
-     * @param id Scene ID (defaults to the current scene)
+     * @param id Scene ID
      * @param pHeap Heap to use for allocations
      */
     static EGG::Archive* LoadGameLocalArchive(s32 id = -1,
                                               EGG::Heap* pHeap = NULL);
-
-    /**
-     * @brief Gets the path to the stage asset folder for the specified scene
-     *
-     * @param[out] pBuffer Path output buffer
-     * @param maxlen Output buffer size
-     * @param id Scene ID (defaults to the current scene)
-     */
-    void GetGameStagePath(char* pBuffer, u32 maxlen, s32 id = -1);
 
     /**
      * @brief Loads the specified archive from the current scene's stage assets
@@ -124,15 +99,6 @@ public:
     void LoadStaticArchives();
 
     /**
-     * @brief Loads the specified file and adds it to the resource cache
-     * @details If the file has already been cached, this function does nothing.
-     *
-     * @param pPath File path
-     * @param pHeap Heap to use for allocations
-     */
-    void LoadCachedFile(const char* pPath, EGG::Heap* pHeap);
-
-    /**
      * @brief Loads all archives designated for cached access
      */
     void LoadCacheArchives();
@@ -160,29 +126,23 @@ public:
 
     /**
      * @brief Gets the path to the common sound folder for the specified scene
+     * @details A scene id of -1 will select the current scene.
      *
      * @param[out] pBuffer Path output buffer
      * @param maxlen Output buffer size
-     * @param id Scene ID (defaults to the current scene)
+     * @param id Scene ID
      */
     void GetGameSoundCommonPath(char* pBuffer, u32 maxlen, s32 id = -1);
 
     /**
      * @brief Gets the path to the local sound folder for the specified scene
+     * @details A scene id of -1 will select the current scene.
      *
      * @param[out] pBuffer Path output buffer
      * @param maxlen Output buffer size
-     * @param id Scene ID (defaults to the current scene)
+     * @param id Scene ID
      */
     void GetGameSoundLocalPath(char* pBuffer, u32 maxlen, s32 id = -1);
-
-    /**
-     * @brief Loads the local archive in the specified static asset directory
-     *
-     * @param pStaticDir Static asset directory
-     */
-    EGG::Archive* LoadStaticLocalArchive(const char* pStaticDir)
-        DECOMP_DONT_INLINE;
 
     /**
      * @brief Loads the common archive in the specified static asset directory
@@ -190,6 +150,22 @@ public:
      * @param pStaticDir Static asset directory
      */
     EGG::Archive* LoadStaticCommonArchive(const char* pPath);
+
+    /**
+     * @brief Loads the local archive in the specified static asset directory
+     *
+     * @param pStaticDir Static asset directory
+     */
+    EGG::Archive* LoadStaticLocalArchive(const char* pStaticDir);
+
+    /**
+     * @brief Loads the specified file and adds it to the resource cache
+     * @details If the file has already been cached, this function does nothing.
+     *
+     * @param pPath File path
+     * @param pHeap Heap to use for allocations
+     */
+    void LoadCachedFile(const char* pPath, EGG::Heap* pHeap);
 
     /**
      * @brief Loads the archive containing all message data
@@ -200,6 +176,36 @@ public:
      * @brief Loads the archive containing all font data
      */
     void LoadFontArchive();
+
+    /**
+     * @brief Gets the path to the common asset folder for the specified scene
+     * @details A scene id of -1 will select the current scene.
+     *
+     * @param[out] pBuffer Path output buffer
+     * @param maxlen Output buffer size
+     * @param id Scene ID
+     */
+    void GetGameCommonPath(char* pBuffer, u32 maxlen, s32 id = -1);
+
+    /**
+     * @brief Gets the path to the local asset folder for the specified scene
+     * @details A scene id of -1 will select the current scene.
+     *
+     * @param[out] pBuffer Path output buffer
+     * @param maxlen Output buffer size
+     * @param id Scene ID
+     */
+    void GetGameLocalPath(char* pBuffer, u32 maxlen, s32 id = -1);
+
+    /**
+     * @brief Gets the path to the stage asset folder for the specified scene
+     * @details A scene id of -1 will select the current scene.
+     *
+     * @param[out] pBuffer Path output buffer
+     * @param maxlen Output buffer size
+     * @param id Scene ID
+     */
+    void GetGameStagePath(char* pBuffer, u32 maxlen, s32 id = -1);
 
     /**
      * @brief Gets the archive containing all kokeshi assets
@@ -220,14 +226,6 @@ public:
      */
     RPSysMultiHandle* GetMultiHandle() {
         return &mMultiHandle;
-    }
-
-    /**
-     * @brief Gets the archive containing all message data
-     */
-    static EGG::Archive* GetMessageArchive() {
-        RP_ASSERT(spInstance != NULL);
-        return spInstance->mpMessageArchive;
     }
 
     /**
@@ -278,6 +276,20 @@ private:
                     s32* pSize = NULL);
 
     /**
+     * @brief Decompresses the contents of the specified data
+     * @details If the data is not compressed, this function returns the
+     * original file contents
+     *
+     * @param pData File data
+     * @param size Data size
+     * @param[out] pExpandSize The data size after decompression
+     * @param pHeap Heap to use for allocations
+     * @return Decompressed data
+     */
+    u8* ExpandCompressed(u8* pData, s32 size, s32* pExpandSize,
+                         EGG::Heap* pHeap) const;
+
+    /**
      * @brief Searches the decompressed files for the provided filepath
      *
      * @param pPath File path
@@ -312,20 +324,6 @@ private:
      */
     void AddToCacheList(const char* pPath, s32 size, const void* pData,
                         EGG::Heap* pHeap);
-
-    /**
-     * @brief Decompresses the contents of the specified data
-     * @details If the data is not compressed, this function returns the
-     * original file contents
-     *
-     * @param pData File data
-     * @param size Data size
-     * @param[out] pExpandSize The data size after decompression
-     * @param pHeap Heap to use for allocations
-     * @return Decompressed data
-     */
-    u8* ExpandCompressed(u8* pData, s32 size, s32* pExpandSize,
-                         EGG::Heap* pHeap) const;
 
 private:
     //! List of scenes whose resources should be cached

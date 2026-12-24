@@ -39,7 +39,7 @@ ModelEx::~ModelEx() {
     }
 }
 
-DECOMP_FORCEACTIVE(eggModelEx_cpp_1,
+DECOMP_FORCEACTIVE(eggModelEx_cpp,
                   "mpBV == NULL && !( mFlag & cFlag_HasOriginalBV )",
                   "RFL",
                   "Unknown");
@@ -414,7 +414,7 @@ void ModelEx::drawShapeDirectly(u32 drawFlag, bool opa, bool xlu,
     sDrawFlag = cDrawShape_None;
 }
 
-DECOMP_FORCEACTIVE(eggModelEx_cpp_3,
+DECOMP_FORCEACTIVE(eggModelEx_cpp,
                   "type < cSearchType_Max");
 
 u16 ModelEx::replaceTexture(const char* pName, const GXTexObj& rTexObj,

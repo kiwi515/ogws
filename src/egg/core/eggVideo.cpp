@@ -432,7 +432,7 @@ const GXRenderModeObj* Video::getStandardRenderModeObj() {
                      : &gRMO_Pal50_640x456IntDf_16x9;
 }
 
-DECOMP_FORCEACTIVE(eggVideo_cpp_1,
+DECOMP_FORCEACTIVE(eggVideo_cpp,
                   "eggVideo.cpp",
                   "RenderMode is null");
 
