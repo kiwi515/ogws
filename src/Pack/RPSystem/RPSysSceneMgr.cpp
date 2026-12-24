@@ -171,7 +171,7 @@ bool RPSysSceneMgr::changeNextSceneAfterFade(s32 id, bool reconfigure) {
             RP_GET_INSTANCE(RPSysSceneCreator)->getAttribute(current);
 
         // Current scene requests that new scenes are children
-        if (attribute == RPSysSceneCreator::cAttribute_Root) {
+        if (attribute == RPSysSceneCreator::cAttribute_Null) {
             nextType = CreateChildScene;
 
             goto _do_change;
@@ -423,7 +423,7 @@ bool RPSysSceneMgr::isTaskFinished() {
 }
 
 /**
- * @brief Tests whether a scene change would be allowed
+ * @brief Tests whether a scene change is allowed
  */
 bool RPSysSceneMgr::isSceneChangeEnable() {
     if (mCurrentFader->getStatus() == EGG::Fader::STATUS_PREPARE_OUT &&

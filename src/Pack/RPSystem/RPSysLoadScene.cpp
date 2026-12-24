@@ -1,5 +1,8 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPAudio.h>
 #include <Pack/RPSystem.h>
+
+#include <egg/core.h>
 
 #include <revolution/OS.h>
 
@@ -11,112 +14,59 @@
 #define RP_COMMON_SOUND_PATH "Sound/RPPartyCommon/rp_Common_Party.brsar"
 #endif
 
+#if defined(PACK_SPORTS)
+#define RP_BOOT_SCENE_ID RPSysSceneCreator::cSceneID_RPSportsPackBootScene
+#elif defined(PACK_PARTY)
+#define RP_BOOT_SCENE_ID RPSysSceneCreator::cSceneID_RPPartyPackBootScene
+#endif
+
 /**
- * @brief Displays the game's build date timestamp
- *
- * @param color Text color
+ * @brief Updates this scene's state during the load process
  */
-void RPSysScene::drawTimeStamp(nw4r::ut::Color color) {
-    enum {
-        YEARSIZE = sizeof("yyyy") - 1,
-        MONTHSIZE = sizeof("mm") - 1,
-        DAYSIZE = sizeof("dd") - 1,
-        TIMESIZE = sizeof("hh:mm") - 1,
-        BUFSIZE = 8
-    };
-
-    RP_GET_INSTANCE(RPSysTextWriter)->Begin();
-    {
-        RP_GET_INSTANCE(RPSysTextWriter)->SetDrawFlag(0);
-        RP_GET_INSTANCE(RPSysTextWriter)->SetScale(0.65f, 0.65f);
-        RP_GET_INSTANCE(RPSysTextWriter)->SetTextColor(color);
-
-        const char* pTimeStamp =
-            RP_GET_INSTANCE(RPSysSystem)->getTimeStampString();
-
-        char year[BUFSIZE];
-        std::strncpy(   //
-            year,       //
-            pTimeStamp, //
-            YEARSIZE);
-
-        char month[BUFSIZE];
-        std::strncpy(                            //
-            month,                               //
-            pTimeStamp + YEARSIZE + sizeof('/'), //
-            MONTHSIZE);
-
-        char day[BUFSIZE];
-        std::strncpy(                                                      //
-            day,                                                           //
-            pTimeStamp + YEARSIZE + sizeof('/') + MONTHSIZE + sizeof('/'), //
-            DAYSIZE);
-
-        char time[BUFSIZE];
-        std::strncpy( //
-            time,     //
-            pTimeStamp + YEARSIZE + sizeof('/') + MONTHSIZE + sizeof('/') +
-                DAYSIZE + sizeof(" \r\n") - 1,
-            TIMESIZE);
-
-        year[YEARSIZE] = 0;
-        month[MONTHSIZE] = 0;
-        day[DAYSIZE] = 0;
-        time[TIMESIZE] = 0;
-
-        RP_GET_INSTANCE(RPSysTextWriter)
-            ->PrintfZeroCenter(-0.95f, -0.90f, "%s %s %s %s", //
-                               month, day, year, time);
-    }
-    RP_GET_INSTANCE(RPSysTextWriter)->End();
-}
-
-void RPSysScene::loadUpdate() {}
+void RPSysScene::updateLoad() {}
 
 /**
  * @brief Marks that this scene requires an asynchronous task
  */
 void RPSysScene::setTaskAsync() {
-    mFlags.setBit(EFlag_TaskAsyncSet);
-    mFlags.setBit(EFlag_TaskAsyncRunning);
+    mSceneSetting.setBit(cFlag_TaskAsync);
+    mSceneSetting.setBit(cFlag_DoTask);
 }
 
 /**
  * @brief Tests whether this scene's asynchronous task has finished
  */
 bool RPSysScene::isTaskAsyncFinish() const {
-    return mFlags.onBit(EFlag_TaskAsyncSet) &&
-           mFlags.offBit(EFlag_TaskAsyncRunning);
+    return mSceneSetting.onBit(cFlag_TaskAsync) &&
+           mSceneSetting.offBit(cFlag_DoTask);
 }
 
 /**
- * @brief Enables the "Now Loading" message display
+ * @brief Enables the loading screen display
  */
-void RPSysScene::enableLoadMessage() {
-    mFlags.setBit(EFlag_LoadMessage);
+void RPSysScene::enableSceneLoading() {
+    mSceneSetting.setBit(cFlag_SceneLoading);
 }
 
 /**
  * @brief Loads this scene's resources asynchronously
  */
 void RPSysScene::load() {
-    if (mFlags.onBit(EFlag_LoadMessage)) {
-        // Need to use loadMessage()
+    if (mSceneSetting.onBit(cFlag_SceneLoading)) {
+        // Need to use loadWithSceneLoading()
         return;
     }
 
     BOOL success = FALSE;
     OSMessage msg;
 
-    RP_GET_INSTANCE(RPSysSystem)
-        ->getDvdThread()
-        ->request(loadResourceFunc, //
-                  this,             //
-                  RP_GET_INSTANCE(RPSysSystem)->getDvdEndMessage());
+    initLoadResource();
 
     do {
         do {
             RP_GET_INSTANCE(RPSysSystem)->loadFrameWork(true);
+
+            RP_ASSERT(RP_GET_INSTANCE(RPSysSystem)->getDvdThread() != NULL);
 
             EGG::TaskThread* pDvdThread =
                 RP_GET_INSTANCE(RPSysSystem)->getDvdThread();
@@ -129,11 +79,11 @@ void RPSysScene::load() {
 }
 
 /**
- * @brief Loads this scene's resources asynchronously, displaying a "Now
- * Loading" message if the feature is enabled
+ * @brief Loads this scene's resources asynchronously and displays a loading
+ * screen
  */
-void RPSysScene::loadMessage() {
-    if (mFlags.offBit(EFlag_LoadMessage)) {
+void RPSysScene::loadWithSceneLoading() {
+    if (mSceneSetting.offBit(cFlag_SceneLoading)) {
         // Need to use load()
         return;
     }
@@ -145,11 +95,7 @@ void RPSysScene::loadMessage() {
 
     RP_GET_INSTANCE(RPSysSceneMgr)->startSceneFadeIn();
 
-    RP_GET_INSTANCE(RPSysSystem)
-        ->getDvdThread()
-        ->request(loadResourceFunc, //
-                  this,             //
-                  RP_GET_INSTANCE(RPSysSystem)->getDvdEndMessage());
+    initLoadResource();
 
     while (true) {
         BOOL success = FALSE;
@@ -161,6 +107,8 @@ void RPSysScene::loadMessage() {
         }
 
         if (!finished) {
+            RP_ASSERT(RP_GET_INSTANCE(RPSysSystem)->getDvdThread() != NULL);
+
             EGG::TaskThread* pDvdThread =
                 RP_GET_INSTANCE(RPSysSystem)->getDvdThread();
 
@@ -182,11 +130,26 @@ void RPSysScene::loadMessage() {
 }
 
 /**
- * @brief Creates the asynchronous task thread if requested by the scene
+ * @brief Creates the task thread for asset loading
+ */
+void RPSysScene::initLoadResource() {
+    RP_ASSERT(RP_GET_INSTANCE(RPSysSystem)->getDvdThread() != NULL);
+
+    RP_GET_INSTANCE(RPSysSystem)
+        ->getDvdThread()
+        ->request(loadResourceFunc, //
+                  this,             //
+                  RP_GET_INSTANCE(RPSysSystem)->getDvdEndMessage());
+}
+
+/**
+ * @brief Creates the asynchronous task thread if requested by this scene
  */
 void RPSysScene::initTaskAsync() {
-    if (mFlags.onBit(EFlag_TaskAsyncSet) &&
-        mFlags.onBit(EFlag_TaskAsyncRunning)) {
+    if (mSceneSetting.onBit(cFlag_TaskAsync) &&
+        mSceneSetting.onBit(cFlag_DoTask)) {
+
+        RP_ASSERT(RP_GET_INSTANCE(RPSysSystem)->getDvdThread() != NULL);
 
         RP_GET_INSTANCE(RPSysSystem)
             ->getDvdThread()
@@ -200,10 +163,12 @@ void RPSysScene::initTaskAsync() {
  * @brief Polls the status of the DVD task thread
  */
 void RPSysScene::updateDvdEndMessage() {
-    if (mFlags.onBit(EFlag_TaskAsyncSet) &&
-        mFlags.onBit(EFlag_TaskAsyncRunning)) {
+    if (mSceneSetting.onBit(cFlag_TaskAsync) &&
+        mSceneSetting.onBit(cFlag_DoTask)) {
 
         BOOL success = FALSE;
+
+        RP_ASSERT(RP_GET_INSTANCE(RPSysSystem)->getDvdThread() != NULL);
 
         EGG::TaskThread* pDvdThread =
             RP_GET_INSTANCE(RPSysSystem)->getDvdThread();
@@ -211,10 +176,12 @@ void RPSysScene::updateDvdEndMessage() {
         OSMessage msg = pDvdThread->waitQueueMessage(
             pDvdThread->getEndMessageQueue(), &success);
 
-        if (success &&
-            msg == RP_GET_INSTANCE(RPSysSystem)->getDvdEndMessage()) {
-
-            mFlags.resetBit(EFlag_TaskAsyncRunning);
+        if (success) {
+            if (msg == RP_GET_INSTANCE(RPSysSystem)->getDvdEndMessage()) {
+                mSceneSetting.resetBit(cFlag_DoTask);
+            } else {
+                RP_PANIC("error task finish");
+            }
         }
     }
 }
@@ -226,16 +193,20 @@ void RPSysScene::updateNandEndMessage() {
     if (!RP_GET_INSTANCE(RPSysSaveDataMgr)->isNandAccessFinish()) {
         BOOL success = FALSE;
 
+        RP_ASSERT(RP_GET_INSTANCE(RPSysSystem)->getNandThread() != NULL);
+
         EGG::TaskThread* pNandThread =
             RP_GET_INSTANCE(RPSysSystem)->getNandThread();
 
         OSMessage msg = pNandThread->waitQueueMessage(
             pNandThread->getEndMessageQueue(), &success);
 
-        if (success &&
-            msg == RP_GET_INSTANCE(RPSysSystem)->getNandEndMessage()) {
-
-            RP_GET_INSTANCE(RPSysSaveDataMgr)->finishNandAccess();
+        if (success) {
+            if (msg == RP_GET_INSTANCE(RPSysSystem)->getNandEndMessage()) {
+                RP_GET_INSTANCE(RPSysSaveDataMgr)->finishNandAccess();
+            } else {
+                RP_PANIC("error task finish");
+            }
         }
     }
 
@@ -261,9 +232,7 @@ void RPSysScene::loadResourceFunc(void* pArg) {
             ->openArchive(RP_COMMON_SOUND_PATH, NULL,
                           EGG::ArcPlayer::SARC_STORAGE_DVD, NULL);
 
-        if (p->getSceneID() ==
-            RPSysSceneCreator::cSceneID_RPSportsPackBootScene) {
-
+        if (p->getSceneID() == RP_BOOT_SCENE_ID) {
             RP_GET_INSTANCE(RPSndAudioMgr)->loadGroup("GROUP_LOGO");
         } else {
             RP_GET_INSTANCE(RPSndAudioMgr)->loadGroup("GROUP_COMMON_01");
@@ -274,7 +243,7 @@ void RPSysScene::loadResourceFunc(void* pArg) {
 }
 
 /**
- * @brief Thread function for the scene's task
+ * @brief Thread function for this scene's task
  *
  * @param pArg Thread function argument
  */

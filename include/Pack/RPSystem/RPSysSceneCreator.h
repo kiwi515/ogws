@@ -141,8 +141,8 @@ public:
      * @brief Scene load type
      */
     enum ELoadType {
-        cLoadType_Blank,   //!< No additional display
-        cLoadType_Message, //!< Display "Now Loading" message
+        cLoadType_Black,        //!< No additional display
+        cLoadType_SceneLoading, //!< Display loading screen
     };
 
     /**
@@ -153,7 +153,9 @@ public:
         cAttribute_Title,    //!< Boot/title scene
         cAttribute_Menu,     //!< Menu scene
         cAttribute_SubMenu,  //!< Sub-menu scene
-        cAttribute_Root,     //!< Root scene
+        cAttribute_Null,     //!< Root/null scene
+        cAttribute_Sample,   //!< Sample/test scene
+        cAttribute_Debug,    //!< Debug scene
     };
 
     /**

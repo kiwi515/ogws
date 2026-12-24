@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPAudio.h>
 #include <Pack/RPGraphics.h>
 #include <Pack/RPKernel.h>
@@ -7,31 +8,32 @@
 
 #include <revolution/GX.h>
 
-RPSysScene::UnkStruct RPSysScene::sUnkStruct;
+//! Unused data
+RPSysScene::UnkStruct RPSysScene::lbl_804BF4D0;
 
 /**
- * @brief Tests whether the scene is fully visible
+ * @brief Tests whether this scene is fully visible
  */
 bool RPSysScene::isSceneDisplay() const {
     return RP_GET_INSTANCE(RPSysSceneMgr)->isDisplay();
 }
 
 /**
- * @brief Tests whether the scene is visibly obscured
+ * @brief Tests whether this scene is visibly obscured
  */
 bool RPSysScene::isSceneBlank() const {
     return RP_GET_INSTANCE(RPSysSceneMgr)->isBlank();
 }
 
 /**
- * @brief Tests whether a scene change would be allowed
+ * @brief Tests whether a scene change is allowed
  */
 bool RPSysScene::isSceneChangeEnable() const {
     return RP_GET_INSTANCE(RPSysSceneMgr)->isSceneChangeEnable();
 }
 
 /**
- * @brief Tests whether NAND access would be safe
+ * @brief Tests whether NAND access is allowed
  */
 bool RPSysScene::isNandAccessEnable() const {
     return !RP_GET_INSTANCE(RPSysSceneMgr)->isFadeOut() &&
@@ -104,105 +106,80 @@ void RPSysScene::setDimming(bool enable) {
  * @brief Constructor
  */
 RPSysScene::RPSysScene()
-    : mpRenderer(NULL),
+    : mpSceneRenderer(NULL),
       mpCommonObject(NULL),
-      mpEffectCreator(NULL),
+      mpSceneEffect(NULL),
       mpSceneHeap(NULL),
       mCreatorSceneID(-1) {}
 
 /**
- * @brief Prepares this scene to be entered
+ * @brief Enters this scene
  */
-void RPSysScene::incomingScene() {
-    RPSysCoreController::initScene();
+void RPSysScene::enter() {
+    construct();
+    Configure();
 
-    RP_GET_INSTANCE(RPSysTextWriter)->Reset();
+    if (!mSceneSetting.onBit(cFlag_Null)) {
+        RP_GET_INSTANCE(RPSysSceneMgr)->drawMgrFader();
 
-    if (!mFlags.onBit(EFlag_IsChild)) {
-        initTaskAsync();
+        load();
+        loadWithSceneLoading();
     }
 
-    mpRenderer->BecomeCurrent();
-    mpCommonObject->init();
-
-    RP_GET_INSTANCE(RPSysSceneMgr)->resetFadeColor();
-    RP_GET_INSTANCE(RPSysSceneMgr)->resetFadeFrame();
-    RP_GET_INSTANCE(RPSysSceneMgr)
-        ->setSceneStatus(EGG::Fader::STATUS_PREPARE_OUT);
-
-    RP_GET_INSTANCE(RPSysSceneMgr)->resetGuard();
-    setDimming(true);
-
-    RP_GET_INSTANCE(RPSysEffectMgr)
-        ->setCreator(mpEffectCreator, RPSysEffectMgr::cCreatorType_Scene);
-
+    init();
     Reset();
 
-    if (!mFlags.onBit(EFlag_IsChild)) {
+    if (!mSceneSetting.onBit(cFlag_Null)) {
         RP_GET_INSTANCE(RPSysSceneMgr)->startMgrFadeIn();
     }
 }
 
 /**
- * @brief Enters the scene
- */
-void RPSysScene::enter() {
-    init();
-    Configure();
-
-    if (!mFlags.onBit(EFlag_IsChild)) {
-        RP_GET_INSTANCE(RPSysSceneMgr)->drawMgrFader();
-
-        load();
-        loadMessage();
-    }
-
-    incomingScene();
-}
-
-/**
- * @brief Prepares this scene to be exited
- */
-void RPSysScene::outgoingScene() {
-    RPSysCoreController::stopMotorAll();
-
-    RP_GET_INSTANCE(RPSysEffectMgr)->stopAllEffect();
-    RP_GET_INSTANCE(RPSysEffectMgr)->resetCreator(mpEffectCreator);
-}
-
-/**
- * @brief Re-initializes the scene
+ * @brief Re-initializes this scene
  */
 void RPSysScene::reinit() {
     outgoingScene();
-    incomingScene();
+
+    init();
+    Reset();
+
+    if (!mSceneSetting.onBit(cFlag_Null)) {
+        RP_GET_INSTANCE(RPSysSceneMgr)->startMgrFadeIn();
+    }
 }
 
 /**
  * @brief Prepares for destruction of (and transition from) a child scene
  */
 void RPSysScene::incoming_childDestroy() {
-    incomingScene();
+    init();
+    Reset();
+
+    if (!mSceneSetting.onBit(cFlag_Null)) {
+        RP_GET_INSTANCE(RPSysSceneMgr)->startMgrFadeIn();
+    }
 }
 
 /**
- * @brief Updates the scene state
+ * @brief Updates this scene's state
  */
 void RPSysScene::calc() {
+    RP_ASSERT(mSceneSetting.offBit(cFlag_Null));
+
     if (!RP_GET_INSTANCE(RPSysDvdStatus)->isErrorOccured()) {
         mpCommonObject->preUpdate();
 
-        loadUpdate();
+        updateLoad();
 
         if (RP_GET_INSTANCE(RPSysSceneMgr)->isNormalState() &&
             !RP_GET_INSTANCE(RPSysHomeMenuMgr)->isActive() &&
             !RP_GET_INSTANCE(RPSysPauseMgr)->isPause()) {
 
-            mpRenderer->PreCalculate();
+            mpSceneRenderer->PreCalculate();
             Calculate();
-            mpRenderer->PostCalculate();
+            mpSceneRenderer->PostCalculate();
         } else {
-            mpRenderer->CalculateInPause();
+            mpSceneRenderer->CalculateInPause();
         }
 
         RP_GET_INSTANCE(RP_DEBUG_STUB_0)->Calculate();
@@ -216,14 +193,16 @@ void RPSysScene::calc() {
 }
 
 /**
- * @brief Renders the scene state
+ * @brief Renders this scene's state
  */
 void RPSysScene::draw() {
+    RP_ASSERT(mSceneSetting.offBit(cFlag_Null));
+
     RP_GET_INSTANCE(RPSysKokeshiManager)->UpdateStoreManager();
 
     RPGrpRenderer::Begin();
     {
-        mpRenderer->Rendering();
+        mpSceneRenderer->Rendering();
 
         RPGrpRenderer::StartDebugDraw();
         RP_GET_INSTANCE(RP_DEBUG_STUB_0)->DebugDraw();
@@ -239,19 +218,7 @@ void RPSysScene::outgoing_childCreate() {
 }
 
 /**
- * @brief Finalizes this scene after being exited
- */
-void RPSysScene::exitScenePost() {
-    GXDrawDone();
-    mpRenderer->Destruct();
-
-    if (mpSceneHeap != NULL) {
-        RP_GET_INSTANCE(RPSysSystem)->destroyHeap(mpSceneHeap);
-    }
-}
-
-/**
- * @brief Exits the scene
+ * @brief Exits this scene
  */
 void RPSysScene::exit() {
     outgoingScene();
@@ -260,19 +227,23 @@ void RPSysScene::exit() {
 }
 
 /**
- * @brief Initializes this scene's members
+ * @brief Constructs this scene's members
  */
-void RPSysScene::init() {
+void RPSysScene::construct() {
     EGG::Allocator* pAllocator = new EGG::Allocator(getHeap());
-    mpRenderer = RPGrpRenderer::Construct(pAllocator, getSceneID());
+    RP_ASSERT(pAllocator != NULL);
 
-    mpRenderer->BecomeCurrent();
+    mpSceneRenderer = RPGrpRenderer::Construct(pAllocator, getSceneID());
+    RP_ASSERT(mpSceneRenderer != NULL);
+
+    mpSceneRenderer->BecomeCurrent();
     RPGrpRenderer::GetCurrent()->AppendDrawObject(*this);
 
     mpCommonObject = new RPSysCommonObject();
+    RP_ASSERT(mpCommonObject != NULL);
 
-    mpEffectCreator =
-        new RPSysEffectCreator(RPSysEffectMgr::cCreatorType_Scene);
+    mpSceneEffect = new RPSysEffectCreator(RPSysEffectMgr::cCreatorType_Scene);
+    RP_ASSERT(mpSceneEffect != NULL);
 
     RP_GET_INSTANCE(RPSysKokeshiManager)->Reset();
 
@@ -297,6 +268,57 @@ void RPSysScene::init() {
 }
 
 /**
+ * @brief Initializes this scene
+ */
+void RPSysScene::init() {
+    RPSysCoreController::initScene();
+
+    RP_GET_INSTANCE(RPSysTextWriter)->Reset();
+
+    if (!mSceneSetting.onBit(cFlag_Null)) {
+        initTaskAsync();
+    }
+
+    mpSceneRenderer->BecomeCurrent();
+    mpCommonObject->init();
+
+    RP_GET_INSTANCE(RPSysSceneMgr)->resetFadeColor();
+    RP_GET_INSTANCE(RPSysSceneMgr)->resetFadeFrame();
+    RP_GET_INSTANCE(RPSysSceneMgr)
+        ->setSceneStatus(EGG::Fader::STATUS_PREPARE_OUT);
+
+    RP_GET_INSTANCE(RPSysSceneMgr)->resetGuard();
+    setDimming(true);
+
+    RP_GET_INSTANCE(RPSysEffectMgr)
+        ->setCreator(mpSceneEffect, RPSysEffectMgr::cCreatorType_Scene);
+}
+
+/**
+ * @brief Finalizes this scene after being exited
+ */
+void RPSysScene::exitScenePost() {
+    GXDrawDone();
+    mpSceneRenderer->Destruct();
+
+    if (mpSceneHeap != NULL) {
+        RP_GET_INSTANCE(RPSysSystem)->destroyHeap(mpSceneHeap);
+    }
+
+    RP_ASSERT(mSceneSetting.offBit(cFlag_TaskAsync) || mSceneSetting.offBit(cFlag_DoTask));
+}
+
+/**
+ * @brief Prepares this scene to be exited
+ */
+void RPSysScene::outgoingScene() {
+    RPSysCoreController::stopMotorAll();
+
+    RP_GET_INSTANCE(RPSysEffectMgr)->stopAllEffect();
+    RP_GET_INSTANCE(RPSysEffectMgr)->resetCreator(mpSceneEffect);
+}
+
+/**
  * @brief Sets this scene's parent/creator ID
  *
  * @param id ID of this scene's parent/creator
@@ -313,8 +335,8 @@ s32 RPSysScene::getCreatorSceneID() const {
 }
 
 /**
- * @brief Marks this scene as a child of the previous scene
+ * @brief Marks this scene as a null/root scene
  */
-void RPSysScene::setChildScene() {
-    mFlags.setBit(EFlag_IsChild);
+void RPSysScene::setNullScene() {
+    mSceneSetting.setBit(cFlag_Null);
 }

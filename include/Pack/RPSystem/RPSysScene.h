@@ -37,27 +37,27 @@ public:
      */
     /**@{*/
     /**
-     * @brief Updates the scene state
+     * @brief Updates this scene's state
      */
     virtual void calc() override; // at 0xC
 
     /**
-     * @brief Renders the scene state
+     * @brief Renders this scene's state
      */
     virtual void draw() override; // at 0x10
 
     /**
-     * @brief Enters the scene
+     * @brief Enters this scene
      */
     virtual void enter() override; // at 0x14
 
     /**
-     * @brief Exits the scene
+     * @brief Exits this scene
      */
     virtual void exit() override; // at 0x18
 
     /**
-     * @brief Re-initializes the scene
+     * @brief Re-initializes this scene
      */
     virtual void reinit() override; // at 0x1C
 
@@ -78,39 +78,39 @@ public:
      * to provide scene functionality.
      */
     /**@{*/
-    virtual UnkStruct& VF_0x3C() {
-        return sUnkStruct;
+    virtual UnkStruct& vf3C() {
+        return lbl_804BF4D0;
     } // at 0x3C
 
     /**
-     * @brief Pause callback
+     * @brief Callback for pause menu changes
      *
      * @param enter Whether the pause menu is being entered
      */
     virtual void pauseCallBack(bool /* enter */) {} // at 0x40
 
     /**
-     * @brief Initializes the scene's state for the first time
+     * @brief Initializes this scene's state for the first time
      */
     virtual void Configure() {} // at 0x44
 
     /**
-     * @brief Loads the scene's required assets
+     * @brief Loads the assets required by this scene
      */
     virtual void LoadResource() {} // at 0x48
 
     /**
-     * @brief Re-initializes the scene's state
+     * @brief Re-initializes this scene's state
      */
     virtual void Reset() {} // at 0x4C
 
     /**
-     * @brief Updates the scene's state
+     * @brief Updates this scene's state
      */
     virtual void Calculate() {} // at 0x50
 
     /**
-     * @brief Exits the scene
+     * @brief Exits this scene
      */
     virtual void Exit() {} // at 0x54
 
@@ -121,22 +121,22 @@ public:
     /**@}*/
 
     /**
-     * @brief Tests whether the scene is fully visible
+     * @brief Tests whether this scene is fully visible
      */
     bool isSceneDisplay() const;
 
     /**
-     * @brief Tests whether the scene is visibly obscured
+     * @brief Tests whether this scene is visibly obscured
      */
     bool isSceneBlank() const;
 
     /**
-     * @brief Tests whether a scene change would be allowed
+     * @brief Tests whether a scene change is allowed
      */
     bool isSceneChangeEnable() const;
 
     /**
-     * @brief Tests whether NAND access would be safe
+     * @brief Tests whether NAND access is allowed
      */
     bool isNandAccessEnable() const;
 
@@ -201,16 +201,9 @@ public:
     s32 getCreatorSceneID() const;
 
     /**
-     * @brief Marks this scene as a child of the previous scene
+     * @brief Marks this scene as a null/root scene
      */
-    void setChildScene();
-
-    /**
-     * @brief Displays the game's build date timestamp
-     *
-     * @param color Text color
-     */
-    void drawTimeStamp(nw4r::ut::Color color);
+    void setNullScene();
 
     /**
      * @brief Marks that this scene requires an asynchronous task
@@ -222,16 +215,37 @@ public:
      */
     bool isTaskAsyncFinish() const;
 
-private:
     /**
-     * @brief Prepares this scene to be entered
+     * @brief Displays the game's build date timestamp
+     *
+     * @param color Text color
      */
-    DECOMP_INLINE void incomingScene();
+    void drawTimeStamp(nw4r::ut::Color color);
 
     /**
-     * @brief Prepares this scene to be exited
+     * @brief Gets this scene's renderer
      */
-    void outgoingScene();
+    RPGrpRenderer* getSceneRenderer() const {
+        return mpSceneRenderer;
+    }
+
+    /**
+     * @brief Gets this scene's effect creator
+     */
+    RPSysEffectCreator* getSceneEffect() const {
+        return mpSceneEffect;
+    }
+
+private:
+    /**
+     * @brief Constructs this scene's members
+     */
+    void construct();
+
+    /**
+     * @brief Initializes this scene
+     */
+    void init();
 
     /**
      * @brief Finalizes this scene after being exited
@@ -239,21 +253,19 @@ private:
     void exitScenePost();
 
     /**
-     * @brief Initializes this scene's members
+     * @brief Prepares this scene to be exited
      */
-    void init();
-
-    void loadUpdate();
+    void outgoingScene();
 
     /**
-     * @brief Creates the asynchronous task thread if requested by the scene
+     * @brief Updates this scene's state during the load process
      */
-    void initTaskAsync();
+    void updateLoad();
 
     /**
-     * @brief Enables the "Now Loading" message display
+     * @brief Enables the loading screen display
      */
-    void enableLoadMessage();
+    void enableSceneLoading();
 
     /**
      * @brief Loads this scene's resources asynchronously
@@ -261,10 +273,20 @@ private:
     void load();
 
     /**
-     * @brief Loads this scene's resources asynchronously, displaying a "Now
-     * Loading" message if the feature is enabled
+     * @brief Loads this scene's resources asynchronously and displays a loading
+     * screen
      */
-    void loadMessage();
+    void loadWithSceneLoading();
+
+    /**
+     * @brief Creates the task thread for asset loading
+     */
+    void initLoadResource();
+
+    /**
+     * @brief Creates the asynchronous task thread if requested by this scene
+     */
+    void initTaskAsync();
 
     /**
      * @brief Polls the status of the DVD task thread
@@ -284,7 +306,7 @@ private:
     static void loadResourceFunc(void* pArg);
 
     /**
-     * @brief Thread function for the scene's task
+     * @brief Thread function for this scene's task
      *
      * @param pArg Thread function argument
      */
@@ -292,28 +314,29 @@ private:
 
 private:
     /**
-     * @brief Scene flags
+     * @brief Scene setting flags
      */
     enum {
-        EFlag_LoadMessage,      //!< Display "Now Loading" message
-        EFlag_TaskAsyncSet,     //!< The scene requested an asynchronous task
-        EFlag_TaskAsyncRunning, //!< The asynchronous task is running
-        EFlag_IsChild,          //!< This scene was created as a child
+        cFlag_SceneLoading, //!< Display the loading screen
+        cFlag_TaskAsync,    //!< This scene requested an asynchronous task
+        cFlag_DoTask,       //!< The asynchronous task is running
+        cFlag_Null,         //!< This scene is a null/root scene
     };
 
 private:
-    static UnkStruct sUnkStruct;
+    //! Unused data
+    static UnkStruct lbl_804BF4D0;
 
     //! Scene renderer
-    RPGrpRenderer* mpRenderer; // at 0x2C
-    //! Common draw functionality
+    RPGrpRenderer* mpSceneRenderer; // at 0x2C
+    //! Common functionality
     RPSysCommonObject* mpCommonObject; // at 0x30
     //! Scene effect creator
-    RPSysEffectCreator* mpEffectCreator; // at 0x34
+    RPSysEffectCreator* mpSceneEffect; // at 0x34
     //! Scene heap
     EGG::Heap* mpSceneHeap; // at 0x38
-    //! Scene flags
-    EGG::TBitFlag<u32> mFlags; // at 0x3C
+    //! Scene settings
+    EGG::TBitFlag<u32> mSceneSetting; // at 0x3C
     //! ID of the previous scene
     s32 mCreatorSceneID; // at 0x40
 };

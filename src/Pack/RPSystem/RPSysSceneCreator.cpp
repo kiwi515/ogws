@@ -30,39 +30,39 @@ RP_SINGLETON_IMPL_EX(RPSysSceneCreator);
 const RPSysSceneCreator::SceneEntry RPSysSceneCreator::cSceneEntrySet[] = {
 // clang-format off
 #if defined(PACK_SPORTS)
-    {cSceneID_RPSportsPackBootScene,        cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Title,   cAudioType_Common,  "RPCommon/",             /* Logo                         */ "ロゴ"},
-    {cSceneID_RPSportsPlayerSelectScene,    cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Menu,    cAudioType_Common,  "RPCommon/",             /* Player Select                */ "プレイヤーセレクト"},
-    {cSceneID_RPSportsNunchukCheckScene,    cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu, cAudioType_Scene,   "RPCommon/",             /* Nunchuk Check                */ "ヌンチャクチェック"},
-    {cSceneID_RPBsbScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBsbScene/",           /* Baseball                     */ "野球"},
-    {cSceneID_RPBowScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBowScene/",           /* Bowling                      */ "ボウリング"},
-    {cSceneID_RPGolScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPGolScene/",           /* Golf                         */ "ゴルフ"},
-    {cSceneID_RPTnsScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPTnsScene/",           /* Tennis                       */ "テニス"},
-    {cSceneID_RPBoxScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBoxScene/",           /* Boxing                       */ "ボクシング"},
-    {cSceneID_RPSportsPackTitleScene,       cPackType_SportsPack, cCreateType_Standard, cLoadType_Blank, cAttribute_Title,    cAudioType_Common, "RPSportsTitle/",        /* Sports Pack                  */ "スポーツパック"},
-    {cSceneID_RPSportsMainScene,            cPackType_SportsPack, cCreateType_Standard, cLoadType_Blank, cAttribute_Menu,     cAudioType_Common, "RPSportsCommon/",       /* Sports Menu Select           */ "スポーツメニューセレクト"},
-    {cSceneID_RPSportsTrainingMenuScene,    cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu,  cAudioType_Common, "RPSportsTrainingMenu/", /* Training Menu                */ "トレーニングメニュー"},
-    {cSceneID_RPSportsPhysicalMenuScene,    cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu,  cAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Menu        */ "体力測定メニュー"},
-    {cSceneID_RPSportsPhysicalExplainScene, cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu,  cAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Explanation */ "体力測定説明"},
-    {cSceneID_RPSportsPhysicalResultScene,  cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu,  cAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Results     */ "体力測定結果"},
-    {cSceneID_RPGolCourseSelectScene,       cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPGolScene/",           /* Golf Course Select           */ "ゴルフコースセレクト"},
+    {cSceneID_RPSportsPackBootScene,        cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Title,   cAudioType_Common,  "RPCommon/",             /* Logo                         */ "ロゴ"},
+    {cSceneID_RPSportsPlayerSelectScene,    cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Menu,    cAudioType_Common,  "RPCommon/",             /* Player Select                */ "プレイヤーセレクト"},
+    {cSceneID_RPSportsNunchukCheckScene,    cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu, cAudioType_Scene,   "RPCommon/",             /* Nunchuk Check                */ "ヌンチャクチェック"},
+    {cSceneID_RPBsbScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPBsbScene/",           /* Baseball                     */ "野球"},
+    {cSceneID_RPBowScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPBowScene/",           /* Bowling                      */ "ボウリング"},
+    {cSceneID_RPGolScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPGolScene/",           /* Golf                         */ "ゴルフ"},
+    {cSceneID_RPTnsScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPTnsScene/",           /* Tennis                       */ "テニス"},
+    {cSceneID_RPBoxScene,                   cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPBoxScene/",           /* Boxing                       */ "ボクシング"},
+    {cSceneID_RPSportsPackTitleScene,       cPackType_SportsPack, cCreateType_Standard, cLoadType_Black, cAttribute_Title,    cAudioType_Common, "RPSportsTitle/",        /* Sports Pack                  */ "スポーツパック"},
+    {cSceneID_RPSportsMainScene,            cPackType_SportsPack, cCreateType_Standard, cLoadType_Black, cAttribute_Menu,     cAudioType_Common, "RPSportsCommon/",       /* Sports Menu Select           */ "スポーツメニューセレクト"},
+    {cSceneID_RPSportsTrainingMenuScene,    cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu,  cAudioType_Common, "RPSportsTrainingMenu/", /* Training Menu                */ "トレーニングメニュー"},
+    {cSceneID_RPSportsPhysicalMenuScene,    cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu,  cAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Menu        */ "体力測定メニュー"},
+    {cSceneID_RPSportsPhysicalExplainScene, cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu,  cAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Explanation */ "体力測定説明"},
+    {cSceneID_RPSportsPhysicalResultScene,  cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu,  cAudioType_Common, "RPSportsPhysical/",     /* Physical Measure Results     */ "体力測定結果"},
+    {cSceneID_RPGolCourseSelectScene,       cPackType_SportsPack, cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPGolScene/",           /* Golf Course Select           */ "ゴルフコースセレクト"},
 #endif
     
 #if defined(PACK_PARTY)
-    {cSceneID_RPSportsPackBootScene,        cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Title,   cAudioType_Common,  "RPPartyCommon/",        /* Logo                         */ "ロゴ"},
-    {cSceneID_RPSportsPlayerSelectScene,    cPackType_AllPack,    cCreateType_Standard, cLoadType_Blank, cAttribute_Menu,    cAudioType_Common,  "RPPartyCommon/",        /* Player Select                */ "プレイヤーセレクト"},
-    {cSceneID_RPSportsNunchukCheckScene,    cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu, cAudioType_Scene,   "RPPartyCommon/",        /* Nunchuk Check                */ "ヌンチャクチェック"},
-    {cSceneID_RPFshScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPFshScene/",           /* Fishing                      */ "釣り"},
-    {cSceneID_RPHkyScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPHkyScene/",           /* Hockey                       */ "ホッケー"},
-    {cSceneID_RPDucScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPDucScene/",           /* Shooting                     */ "射撃"},
-    {cSceneID_RPPnpScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPPnpScene/",           /* Table Tennis                 */ "卓球"},
-    {cSceneID_RPBilScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBilScene/",           /* Billiards                    */ "ビリヤード"},
-    {cSceneID_RPCowScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPCowScene/",           /* Cow Race                     */ "牛レース"},
-    {cSceneID_RPWlyScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPWlyScene/",           /* Wally                        */ "ウォーリー"},
-    {cSceneID_RPTnkScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPTnkScene/",           /* Tank                         */ "タンク"},
-    {cSceneID_RPBomScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_MiniGame, cAudioType_Scene,  "RPBomScene/",           /* Bomb                         */ "爆弾"},
-    {cSceneID_RPPartyPackTitleScene,        cPackType_PartyPack,  cCreateType_Standard, cLoadType_Blank, cAttribute_Title,    cAudioType_Common, "RPPartyTitle/",         /* Party Pack                   */ "パーティパック"},
-    {cSceneID_RPPartyRootScene,             cPackType_PartyPack,  cCreateType_Standard, cLoadType_Blank, cAttribute_Root,     cAudioType_Common, "RPPartyCommon/",        /* Tour Menu                    */ "ツアーメニュー"},
-    {cSceneID_RPPartyMainScene,             cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Blank, cAttribute_SubMenu,  cAudioType_Common, "RPPartyCommon/",        /* Tour Menu                    */ "ツアーメニュー"},
+    {cSceneID_RPPartyPackBootScene,         cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Title,   cAudioType_Common,  "RPPartyCommon/",        /* Logo                         */ "ロゴ"},
+    {cSceneID_RPPartyPlayerSelectScene,     cPackType_AllPack,    cCreateType_Standard, cLoadType_Black, cAttribute_Menu,    cAudioType_Common,  "RPPartyCommon/",        /* Player Select                */ "プレイヤーセレクト"},
+    {cSceneID_RPPartyNunchukCheckScene,     cPackType_AllPack,    cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu, cAudioType_Scene,   "RPPartyCommon/",        /* Nunchuk Check                */ "ヌンチャクチェック"},
+    {cSceneID_RPFshScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPFshScene/",           /* Fishing                      */ "釣り"},
+    {cSceneID_RPHkyScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPHkyScene/",           /* Hockey                       */ "ホッケー"},
+    {cSceneID_RPDucScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPDucScene/",           /* Shooting                     */ "射撃"},
+    {cSceneID_RPPnpScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPPnpScene/",           /* Table Tennis                 */ "卓球"},
+    {cSceneID_RPBilScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPBilScene/",           /* Billiards                    */ "ビリヤード"},
+    {cSceneID_RPCowScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPCowScene/",           /* Cow Race                     */ "牛レース"},
+    {cSceneID_RPWlyScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPWlyScene/",           /* Wally                        */ "ウォーリー"},
+    {cSceneID_RPTnkScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPTnkScene/",           /* Tank                         */ "タンク"},
+    {cSceneID_RPBomScene,                   cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_MiniGame, cAudioType_Scene,  "RPBomScene/",           /* Bomb                         */ "爆弾"},
+    {cSceneID_RPPartyPackTitleScene,        cPackType_PartyPack,  cCreateType_Standard, cLoadType_Black, cAttribute_Title,    cAudioType_Common, "RPPartyTitle/",         /* Party Pack                   */ "パーティパック"},
+    {cSceneID_RPPartyRootScene,             cPackType_PartyPack,  cCreateType_Standard, cLoadType_Black, cAttribute_Null,     cAudioType_Common, "RPPartyCommon/",        /* Tour Menu                    */ "ツアーメニュー"},
+    {cSceneID_RPPartyMainScene,             cPackType_PartyPack,  cCreateType_Sibling,  cLoadType_Black, cAttribute_SubMenu,  cAudioType_Common, "RPPartyCommon/",        /* Tour Menu                    */ "ツアーメニュー"},
 #endif
     // clang-format on
 };
@@ -106,7 +106,7 @@ bool RPSysSceneCreator::changeSceneAfterFade(s32 sceneID, bool reconfigure) {
                 RP_GET_INSTANCE(RPSndAudioMgr)->fadeOutAllSound(frames);
             }
 
-            if (getAttribute(sceneID) != cAttribute_Root) {
+            if (getAttribute(sceneID) != cAttribute_Null) {
                 mPrevSceneID = current;
             }
         }
@@ -183,12 +183,12 @@ EGG::Scene* RPSysSceneCreator::create(s32 sceneID) {
     }
 
     if (pScene != NULL) {
-        if (getLoadType(sceneID) == cLoadType_Message) {
-            pScene->enableLoadMessage();
+        if (getLoadType(sceneID) == cLoadType_SceneLoading) {
+            pScene->enableSceneLoading();
         }
 
-        if (getAttribute(sceneID) == cAttribute_Root) {
-            pScene->setChildScene();
+        if (getAttribute(sceneID) == cAttribute_Null) {
+            pScene->setNullScene();
         }
 
         pScene->setCreatorSceneID(mPrevSceneID);

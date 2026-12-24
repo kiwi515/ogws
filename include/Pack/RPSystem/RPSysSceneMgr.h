@@ -189,7 +189,7 @@ public:
     bool isTaskFinished();
 
     /**
-     * @brief Tests whether a scene change would be allowed
+     * @brief Tests whether a scene change is allowed
      */
     bool isSceneChangeEnable();
 
