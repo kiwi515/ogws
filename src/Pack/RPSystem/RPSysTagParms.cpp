@@ -12,16 +12,16 @@
  * @param pParent Parent container
  * @param pTag Parameter tag
  */
-RPSysTagParm::RPSysTagParm(RPSysTagParameters* pParent, TagType pTag)
+RPSysTagParm::RPSysTagParm(RPSysTagParameters* pParent, char* pTag)
     : mpTag(pTag), mpNext(NULL) {
 
     pParent->add(this);
 }
 
 /**
- * @brief Gets the parameter's tag name
+ * @brief Gets this parameter's tag name
  */
-TagType RPSysTagParm::getTag() {
+char* RPSysTagParm::getTag() {
     return mpTag;
 }
 
@@ -31,6 +31,7 @@ TagType RPSysTagParm::getTag() {
 RPSysTagParm* RPSysTagParm::getNext() {
     return mpNext;
 }
+
 /**
  * @brief Sets the next parameter
  *
@@ -47,7 +48,7 @@ void RPSysTagParm::setNext(RPSysTagParm* pNext) {
  ******************************************************************************/
 
 /**
- * @brief Reads the parameter's value
+ * @brief Reads this parameter's value
  *
  * @param rStream Input stream
  */
@@ -56,7 +57,7 @@ template <> void RPSysPrimTagParm<int>::read(EGG::Stream& rStream) {
 }
 
 /**
- * @brief Writes the parameter's value
+ * @brief Writes this parameter's value
  *
  * @param rStream Output stream
  */
@@ -65,7 +66,7 @@ template <> void RPSysPrimTagParm<int>::write(EGG::Stream& rStream) {
 }
 
 /**
- * @brief Prints the parameter's value
+ * @brief Prints this parameter's value
  */
 template <> void RPSysPrimTagParm<int>::dump() {}
 
@@ -81,21 +82,20 @@ template <> void RPSysPrimTagParm<int>::dump() {}
  * @param pParent Parent container
  * @param pTag Parameter tag
  */
-RPSysStringTagParm::RPSysStringTagParm(RPSysTagParameters* pParent,
-                                       TagType pTag)
+RPSysStringTagParm::RPSysStringTagParm(RPSysTagParameters* pParent, char* pTag)
     : RPSysTagParm(pParent, pTag), mpValue(NULL) {}
 
 /**
- * @brief Reads the parameter's value
+ * @brief Reads this parameter's value
  *
  * @param rStream Input stream
  */
 void RPSysStringTagParm::read(EGG::Stream& rStream) {
-    mpValue = const_cast<TagType>(rStream.readString(NULL, 0));
+    mpValue = const_cast<char*>(rStream.readString(NULL, 0));
 }
 
 /**
- * @brief Writes the parameter's value
+ * @brief Writes this parameter's value
  *
  * @param rStream Output stream
  */
@@ -104,7 +104,7 @@ void RPSysStringTagParm::write(EGG::Stream& rStream) {
 }
 
 /**
- * @brief Prints the parameter's value
+ * @brief Prints this parameter's value
  */
 void RPSysStringTagParm::dump() {}
 
@@ -119,7 +119,7 @@ void RPSysStringTagParm::dump() {}
  *
  * @param pName Parameter group name
  */
-RPSysTagParameters::RPSysTagParameters(TagType pName)
+RPSysTagParameters::RPSysTagParameters(char* pName)
     : mpName(pName), mpParameters(NULL) {}
 
 /**
@@ -135,3 +135,28 @@ void RPSysTagParameters::add(RPSysTagParm* pChild) {
         mpParameters = pChild;
     }
 }
+
+/******************************************************************************
+ *
+ * RPSysTagParm implementation
+ *
+ ******************************************************************************/
+
+/**
+ * @brief Reads this parameter's value
+ *
+ * @param rStream Input stream
+ */
+void RPSysTagParm::read(EGG::Stream& /* rStream */) {}
+
+/**
+ * @brief Writes this parameter's value
+ *
+ * @param rStream Output stream
+ */
+void RPSysTagParm::write(EGG::Stream& /* rStream */) {}
+
+/**
+ * @brief Prints this parameter's value
+ */
+void RPSysTagParm::dump() {}

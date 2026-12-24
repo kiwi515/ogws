@@ -10,12 +10,6 @@
 // Forward declarations
 class RPSysTagParameters;
 
-#if defined(NONMATCHING) || defined(COMPAT_ANY)
-typedef const char* TagType;
-#else
-typedef char* TagType;
-#endif
-
 /**
  * @brief Base class for tag parameters
  */
@@ -27,29 +21,29 @@ public:
      * @param pParent Parent container
      * @param pTag Parameter tag
      */
-    RPSysTagParm(RPSysTagParameters* pParent, TagType pTag);
+    RPSysTagParm(RPSysTagParameters* pParent, char* pTag);
 
     /**
-     * @brief Reads the parameter's value
+     * @brief Reads this parameter's value
      *
      * @param rStream Input stream
      */
-    virtual void read(EGG::Stream& /* rStream */) {} // at 0x8
+    virtual void read(EGG::Stream& rStream); // at 0x8
     /**
-     * @brief Writes the parameter's value
+     * @brief Writes this parameter's value
      *
      * @param rStream Output stream
      */
-    virtual void write(EGG::Stream& /* rStream */) {} // at 0xC
+    virtual void write(EGG::Stream& rStream); // at 0xC
     /**
-     * @brief Prints the parameter's value
+     * @brief Prints this parameter's value
      */
-    virtual void dump() {} // at 0x10
+    virtual void dump(); // at 0x10
 
     /**
-     * @brief Gets the parameter's tag name
+     * @brief Gets this parameter's tag name
      */
-    TagType getTag();
+    char* getTag();
 
     /**
      * @brief Accesses the next parameter
@@ -64,7 +58,7 @@ public:
 
 private:
     //! Parameter tag
-    TagType mpTag; // at 0x4
+    char* mpTag; // at 0x4
     //! Next parameter in group
     RPSysTagParm* mpNext; // at 0x8
 };
@@ -72,7 +66,7 @@ private:
 /**
  * @brief Primitive-typed tag parameter
  *
- * @tparam Parameter primitive type
+ * @tparam T Parameter primitive type
  */
 template <typename T> class RPSysPrimTagParm : public RPSysTagParm {
 public:
@@ -82,28 +76,28 @@ public:
      * @param pParent Parent container
      * @param pTag Parameter tag
      */
-    RPSysPrimTagParm(RPSysTagParameters* pParent, TagType pTag)
+    RPSysPrimTagParm(RPSysTagParameters* pParent, char* pTag)
         : RPSysTagParm(pParent, pTag) {}
 
     /**
-     * @brief Reads the parameter's value
+     * @brief Reads this parameter's value
      *
      * @param rStream Input stream
      */
     virtual void read(EGG::Stream& rStream) override; // at 0x8
     /**
-     * @brief Writes the parameter's value
+     * @brief Writes this parameter's value
      *
      * @param rStream Output stream
      */
     virtual void write(EGG::Stream& rStream) override; // at 0xC
     /**
-     * @brief Prints the parameter's value
+     * @brief Prints this parameter's value
      */
     virtual void dump() override; // at 0x10
 
     /**
-     * @brief Sets the parameter's value
+     * @brief Sets this parameter's value
      *
      * @param value New value
      */
@@ -112,7 +106,7 @@ public:
     }
 
     /**
-     * @brief Accesses the parameter's value
+     * @brief Accesses this parameter's value
      */
     T& operator()() {
         return mValue;
@@ -134,44 +128,44 @@ public:
      * @param pParent Parent container
      * @param pTag Parameter tag
      */
-    RPSysStringTagParm(RPSysTagParameters* pParent, TagType pTag);
+    RPSysStringTagParm(RPSysTagParameters* pParent, char* pTag);
 
     /**
-     * @brief Reads the parameter's value
+     * @brief Reads this parameter's value
      *
      * @param rStream Input stream
      */
     virtual void read(EGG::Stream& rStream) override; // at 0x8
     /**
-     * @brief Writes the parameter's value
+     * @brief Writes this parameter's value
      *
      * @param rStream Output stream
      */
     virtual void write(EGG::Stream& rStream) override; // at 0xC
     /**
-     * @brief Prints the parameter's value
+     * @brief Prints this parameter's value
      */
     virtual void dump() override; // at 0x10
 
     /**
-     * @brief Sets the parameter's value
+     * @brief Sets this parameter's value
      *
-     * @param value New value
+     * @param pValue New value
      */
-    void set(TagType pValue) {
+    void set(char* pValue) {
         mpValue = pValue;
     }
 
     /**
-     * @brief Accesses the parameter's value
+     * @brief Accesses this parameter's value
      */
-    TagType& operator()() {
+    char*& operator()() {
         return mpValue;
     }
 
 private:
     //! Parameter value
-    TagType mpValue; // at 0xC
+    char* mpValue; // at 0xC
 };
 
 /**
@@ -184,7 +178,7 @@ public:
      *
      * @param pName Parameter group name
      */
-    explicit RPSysTagParameters(TagType pName);
+    explicit RPSysTagParameters(char* pName);
 
     /**
      * @brief Appends a new child parameter to this group
@@ -195,7 +189,7 @@ public:
 
 private:
     //! Name of parameter group
-    TagType mpName; // at 0x0
+    char* mpName; // at 0x0
     //! Child parameters
     RPSysTagParm* mpParameters; // at 0x4
 };
