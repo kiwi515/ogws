@@ -16,14 +16,14 @@ public:
      * @brief Render mode formats
      */
     enum EFormat {
-        EFormat_Ntsc,     //!< NTSC
-        EFormat_NtscProg, //!< NTSC, Progressive Mode
+        cFormat_Ntsc,     //!< NTSC
+        cFormat_NtscProg, //!< NTSC, Progressive Mode
 
-        EFormat_Pal50,   //!< PAL, 50Hz ("EuRgb50")
-        EFormat_Pal60,   //!< PAL, 60Hz ("EuRgb60")
-        EFormat_PalProg, //!< PAL, Progressive Mode
+        cFormat_Pal50,   //!< PAL, 50Hz ("EuRgb50")
+        cFormat_Pal60,   //!< PAL, 60Hz ("EuRgb60")
+        cFormat_PalProg, //!< PAL, Progressive Mode
 
-        EFormat_Max
+        cFormat_Max
     };
 
 public:
@@ -48,7 +48,7 @@ public:
 
 private:
     //! Render mode configurations
-    static GXRenderModeObj* const spRenderModeTable[EFormat_Max];
+    static GXRenderModeObj* const spRenderModeTable[cFormat_Max];
 };
 
 //! @}

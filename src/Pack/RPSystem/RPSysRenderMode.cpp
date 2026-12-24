@@ -1,3 +1,4 @@
+#include <Pack/RPAssert.h>
 #include <Pack/RPSystem.h>
 
 #include <revolution/GX.h>
@@ -102,7 +103,7 @@ GXRenderModeObj localPal50_640x456IntDf = {
 };
 
 /**
- * @brief Render mode configuration for NTSC video
+ * @brief Render mode configuration for PAL60 (interlaced)
  */
 GXRenderModeObj localPal60_640x456IntDf = {
     VI_TVMODE_EURGB60_INT, // tvInfo
@@ -134,7 +135,7 @@ GXRenderModeObj localPal60_640x456IntDf = {
 };
 
 /**
- * @brief Render mode configuration for PAL (progressive)
+ * @brief Render mode configuration for PAL60 (progressive)
  */
 GXRenderModeObj localPal60_640x456Prog = {
     VI_TVMODE_EURGB60_PROG, // tvInfo
@@ -170,12 +171,12 @@ GXRenderModeObj localPal60_640x456Prog = {
 /**
  * @brief Render mode configurations
  */
-GXRenderModeObj* const RPSysRenderMode::spRenderModeTable[EFormat_Max] = {
-    &localNtsc640x456IntDf,   // EFormat_Ntsc
-    &localNtsc640x456Prog,    // EFormat_NtscProg
-    &localPal50_640x456IntDf, // EFormat_Pal50
-    &localPal60_640x456IntDf, // EFormat_Pal60
-    &localPal60_640x456Prog,  // EFormat_PalProg
+GXRenderModeObj* const RPSysRenderMode::spRenderModeTable[cFormat_Max] = {
+    &localNtsc640x456IntDf,   // cFormat_Ntsc
+    &localNtsc640x456Prog,    // cFormat_NtscProg
+    &localPal50_640x456IntDf, // cFormat_Pal50
+    &localPal60_640x456IntDf, // cFormat_Pal60
+    &localPal60_640x456Prog,  // cFormat_PalProg
 };
 
 /**
@@ -189,36 +190,37 @@ GXRenderModeObj* const RPSysRenderMode::spRenderModeTable[EFormat_Max] = {
 void RPSysRenderMode::adjust(u16* pOriginX, u16* pWidth, EFormat format,
                              bool wide) {
     if (wide) {
-        if (format == EFormat_Pal50) {
+        if (format == cFormat_Pal50) {
             *pWidth = 682;
         } else {
             *pWidth = 686;
         }
-    } else if (format == EFormat_Pal50) {
+    } else if (format == cFormat_Pal50) {
         *pWidth = 666;
     } else {
         *pWidth = 670;
     }
 
     switch (format) {
-    case EFormat_Ntsc:
-    case EFormat_NtscProg: {
+    case cFormat_Ntsc:
+    case cFormat_NtscProg: {
         *pOriginX = (720 - *pWidth) / 2;
         break;
     }
 
-    case EFormat_Pal50: {
+    case cFormat_Pal50: {
         *pOriginX = (720 - *pWidth) / 2;
         break;
     }
 
-    case EFormat_Pal60:
-    case EFormat_PalProg: {
+    case cFormat_Pal60:
+    case cFormat_PalProg: {
         *pOriginX = (720 - *pWidth) / 2;
         break;
     }
 
     default: {
+        RP_PANIC("render mode error");
         break;
     }
     }
