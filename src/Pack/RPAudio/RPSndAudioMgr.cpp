@@ -159,13 +159,13 @@ RPSndAudioMgr::openArchiveRP(const char* pPath, nw4r::snd::SoundHeap* pHeap,
     nw4r::snd::SoundArchivePlayer* pPlayer;
 
     switch (RP_GET_INSTANCE(RPSysProjectLocal)->getSoundStorage()) {
-    case RPSysProjectLocal::EStorage_DVDStream: {
+    case RPSysProjectLocal::cStorage_Dvd: {
         pPlayer =
             ExpAudioMgr::openArchive(pPath, pHeap, SARC_STORAGE_DVD, NULL);
         break;
     }
 
-    case RPSysProjectLocal::EStorage_NANDBuffer: {
+    case RPSysProjectLocal::cStorage_Cnt: {
         EGG::CntFile file;
         file.initiate();
 
@@ -182,7 +182,7 @@ RPSndAudioMgr::openArchiveRP(const char* pPath, nw4r::snd::SoundHeap* pHeap,
         break;
     }
 
-    case RPSysProjectLocal::EStorage_DVDBuffer: {
+    case RPSysProjectLocal::cStorage_DvdMem: {
         EGG::DvdFile file;
         file.initiate();
 

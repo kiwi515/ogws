@@ -200,43 +200,43 @@ void RPSysDvdStatus::draw() {
 
         const char** pLanguage = NULL;
 
-        switch (RP_GET_INSTANCE(RPSysProjectLocal)->getLocale()) {
-        case RPSysProjectLocal::EArea_England: {
+        switch (RP_GET_INSTANCE(RPSysProjectLocal)->getLanguage()) {
+        case RPSysProjectLocal::cLanguage_EN: {
             pLanguage = LANGUAGE_ENG[mErrorStatus];
             break;
         }
 
-        case RPSysProjectLocal::EArea_France: {
+        case RPSysProjectLocal::cLanguage_FR: {
             pLanguage = LANGUAGE_FRA[mErrorStatus];
             break;
         }
 
-        case RPSysProjectLocal::EArea_Germany: {
+        case RPSysProjectLocal::cLanguage_GE: {
             pLanguage = LANGUAGE_GER[mErrorStatus];
             break;
         }
 
-        case RPSysProjectLocal::EArea_Italy: {
+        case RPSysProjectLocal::cLanguage_IT: {
             pLanguage = LANGUAGE_ITA[mErrorStatus];
             break;
         }
 
-        case RPSysProjectLocal::EArea_Spain: {
+        case RPSysProjectLocal::cLanguage_SP: {
             pLanguage = LANGUAGE_SPA[mErrorStatus];
             break;
         }
 
-        case RPSysProjectLocal::EArea_Netherlands: {
+        case RPSysProjectLocal::cLanguage_NL: {
             pLanguage = LANGUAGE_ENG[mErrorStatus];
             break;
         }
 
-        case RPSysProjectLocal::EArea_Japan: {
+        case RPSysProjectLocal::cLanguage_JP: {
             pLanguage = LANGUAGE_JPN[mErrorStatus];
             break;
         }
 
-        case RPSysProjectLocal::EArea_USA: {
+        case RPSysProjectLocal::cLanguage_US: {
             pLanguage = LANGUAGE_ENG[mErrorStatus];
             break;
         }

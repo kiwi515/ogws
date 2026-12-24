@@ -18,47 +18,51 @@ class RPSysProjectLocal {
 
 public:
     /**
-     * @brief Game region
+     * @brief World region
      */
     enum ERegion {
-        ERegion_NTSC_J, //!< Japan
-        ERegion_NTSC_U, //!< Americas/Asia
-        ERegion_PAL,    //!< Europe/Oceania
-        ERegion_KOR     //!< Korea
+        cRegion_JP, //!< Japan
+        cRegion_US, //!< Americas/Asia
+        cRegion_EU, //!< Europe/Oceania
+        cRegion_CN, //!< China
+        cRegion_KR, //!< Korea
+        cRegion_TW, //!< Taiwan
     };
 
     /**
-     * @brief World area
+     * @brief World language
      */
-    enum EArea {
-        EArea_England,
-        EArea_France,
-        EArea_Germany,
-        EArea_Italy,
-        EArea_Spain,
-        EArea_Netherlands,
-        EArea_Japan,
-        EArea_USA
+    enum ELanguage {
+        cLanguage_EN, //!< English (UK)
+        cLanguage_FR, //!< French
+        cLanguage_GE, //!< German
+        cLanguage_IT, //!< Italian
+        cLanguage_SP, //!< Spanish
+        cLanguage_NL, //!< Dutch
+        cLanguage_JP, //!< Japanese
+        cLanguage_US, //!< English (US)
+        cLanguage_FU, //!< French (US)
+        cLanguage_SU, //!< Spanish (US)
+        cLanguage_CN, //!< Chinese
+        cLanguage_KR, //!< Korean
+        cLanguage_TW, //!< Taiwanese
     };
 
     /**
      * @brief Target framerate
      */
     enum EFrameRate {
-        EFrameRate_60Hz, //!< NTSC/PAL60 (60Hz)
-        EFrameRate_50Hz, //!< PAL50 (50Hz)
+        cFrameRate_60Hz, //!< NTSC/PAL60 (60Hz)
+        cFrameRate_50Hz, //!< PAL50 (50Hz)
     };
 
     /**
      * @brief Storage device
      */
     enum EStorage {
-        //! Sound archives are read from the DVD as needed
-        EStorage_DVDStream,
-        //! Sound archives are read from the NAND ahead of time
-        EStorage_NANDBuffer,
-        //! Sound archives are read from the DVD ahead of time
-        EStorage_DVDBuffer
+        cStorage_Dvd,    //!< Stream from DVD
+        cStorage_Cnt,    //!< Load from NAND app content into memory
+        cStorage_DvdMem, //!< Load from DVD into memory
     };
 
 public:
@@ -71,20 +75,6 @@ public:
     void appendLocalDirectory(char* pPath, const char* pSuffix = "");
 
     /**
-     * @brief Sets the current locale
-     *
-     * @param locale Locale area
-     */
-    void setLocale(EArea locale);
-
-    /**
-     * @brief Sets the current language
-     *
-     * @param lang Language area
-     */
-    void setLanguage(EArea lang);
-
-    /**
      * @brief Gets the current game region
      */
     ERegion getRegion() const {
@@ -92,25 +82,37 @@ public:
     }
 
     /**
-     * @brief Gets the current Pack Project game ID
+     * @brief Gets the current Pack Project game type
      */
     RPSysSceneCreator::EPackType getPackType() const {
         return mPackType;
     }
 
     /**
-     * @brief Gets the current game locale
-     */
-    EArea getLocale() const {
-        return mLocale;
-    }
-
-    /**
      * @brief Gets the current game language
      */
-    EArea getLanguage() const {
+    ELanguage getLanguage() const {
         return mLanguage;
     }
+    /**
+     * @brief Sets the current game language
+     *
+     * @param lang Language
+     */
+    void setLanguage(ELanguage lang);
+
+    /**
+     * @brief Gets the current system language
+     */
+    ELanguage getSystemLanguage() const {
+        return mSystemLanguage;
+    }
+    /**
+     * @brief Sets the current system language
+     *
+     * @param lang Language
+     */
+    void setSystemLanguage(ELanguage lang);
 
     /**
      * @brief Gets the target framerate
@@ -129,12 +131,12 @@ public:
 private:
     //! Game region
     ERegion mRegion; // at 0x8
-    //! Pack Project title
+    //! Pack Project game type
     RPSysSceneCreator::EPackType mPackType; // at 0xC
-    //! Game locale
-    EArea mLocale; // at 0x10
     //! Game language
-    EArea mLanguage; // at 0x14
+    ELanguage mLanguage; // at 0x10
+    //! System language
+    ELanguage mSystemLanguage; // at 0x14
     //! Target framerate
     EFrameRate mFrameRate; // at 0x18
     //! Sound archive storage device

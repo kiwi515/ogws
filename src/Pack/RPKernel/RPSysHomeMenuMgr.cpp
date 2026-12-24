@@ -177,7 +177,7 @@ RPSysHomeMenuMgr::RPSysHomeMenuMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
     mHBMDataInfo.configBufSize = cConfigSize;
     mHBMDataInfo.memSize = cWorkSize;
 
-    if (mpProjectLocal->getFrameRate() == RPSysProjectLocal::EFrameRate_50Hz) {
+    if (mpProjectLocal->getFrameRate() == RPSysProjectLocal::cFrameRate_50Hz) {
         mHBMDataInfo.frameDelta = 60.0f / 50.0f;
     } else {
         mHBMDataInfo.frameDelta = 60.0f / 60.0f;
@@ -239,8 +239,8 @@ void RPSysHomeMenuMgr::initHomeButtonInfo() {
 
     mpBanIcon->setTexture(static_cast<EGG::ResTIMG*>(pIconTexture));
 
-    switch (mpProjectLocal->getLanguage()) {
-    case RPSysProjectLocal::EArea_France: {
+    switch (mpProjectLocal->getSystemLanguage()) {
+    case RPSysProjectLocal::cLanguage_FR: {
         pHBMDataInfo->region = SC_LANG_FR;
 
         pHBMDataInfo->layoutBuf =
@@ -250,7 +250,7 @@ void RPSysHomeMenuMgr::initHomeButtonInfo() {
         break;
     }
 
-    case RPSysProjectLocal::EArea_Germany: {
+    case RPSysProjectLocal::cLanguage_GE: {
         pHBMDataInfo->region = SC_LANG_DE;
 
         pHBMDataInfo->layoutBuf =
@@ -260,7 +260,7 @@ void RPSysHomeMenuMgr::initHomeButtonInfo() {
         break;
     }
 
-    case RPSysProjectLocal::EArea_Italy: {
+    case RPSysProjectLocal::cLanguage_IT: {
         pHBMDataInfo->region = SC_LANG_IT;
 
         pHBMDataInfo->layoutBuf =
@@ -270,7 +270,7 @@ void RPSysHomeMenuMgr::initHomeButtonInfo() {
         break;
     }
 
-    case RPSysProjectLocal::EArea_Spain: {
+    case RPSysProjectLocal::cLanguage_SP: {
         pHBMDataInfo->region = SC_LANG_SP;
 
         pHBMDataInfo->layoutBuf =
@@ -280,7 +280,7 @@ void RPSysHomeMenuMgr::initHomeButtonInfo() {
         break;
     }
 
-    case RPSysProjectLocal::EArea_Netherlands: {
+    case RPSysProjectLocal::cLanguage_NL: {
         pHBMDataInfo->region = SC_LANG_NL;
 
         pHBMDataInfo->layoutBuf =
@@ -290,7 +290,7 @@ void RPSysHomeMenuMgr::initHomeButtonInfo() {
         break;
     }
 
-    case RPSysProjectLocal::EArea_Japan: {
+    case RPSysProjectLocal::cLanguage_JP: {
         pHBMDataInfo->region = SC_LANG_JP;
 
         pHBMDataInfo->layoutBuf =

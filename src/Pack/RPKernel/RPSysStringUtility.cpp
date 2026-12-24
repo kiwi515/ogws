@@ -10,10 +10,10 @@
  * @param x Integral value
  */
 bool RPSysStringUtility::IsSingular(s32 x) {
-    RPSysProjectLocal::EArea locale =
-        RP_GET_INSTANCE(RPSysProjectLocal)->getLocale();
+    RPSysProjectLocal::ELanguage language =
+        RP_GET_INSTANCE(RPSysProjectLocal)->getLanguage();
 
-    if (locale == RPSysProjectLocal::EArea_France) {
+    if (language == RPSysProjectLocal::cLanguage_FR) {
         if (x < 2 && x > -2) {
             return true;
         }
@@ -34,10 +34,10 @@ bool RPSysStringUtility::IsSingular(s32 x) {
  * @param x Decimal value
  */
 bool RPSysStringUtility::IsSingular(f32 x) {
-    RPSysProjectLocal::EArea locale =
-        RP_GET_INSTANCE(RPSysProjectLocal)->getLocale();
+    RPSysProjectLocal::ELanguage language =
+        RP_GET_INSTANCE(RPSysProjectLocal)->getLanguage();
 
-    if (locale == RPSysProjectLocal::EArea_France) {
+    if (language == RPSysProjectLocal::cLanguage_FR) {
         if (2.0f > x && -2.0f < x) {
             return true;
         }
@@ -174,22 +174,22 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
     RP_ASSERT(pProjectLocal != NULL);
 
-    RPSysProjectLocal::EArea locale = pProjectLocal->getLocale();
+    RPSysProjectLocal::ELanguage language = pProjectLocal->getLanguage();
     s32 index = 0;
 
     // Date string indices
     enum { T1 = 0, SEP1 = 2, T2 = 3, SEP2 = 5, T3 = 6, SEP3 = 8 };
 
-    switch (locale) {
+    switch (language) {
     // YY/MM/DD
-    case RPSysProjectLocal::EArea_Japan: {
+    case RPSysProjectLocal::cLanguage_JP: {
         pBuffer[yearFigure + SEP1 - SEP1] = L'/';
         pBuffer[yearFigure + SEP2 - SEP1] = L'/';
         break;
     }
 
     // DD/MM/YY
-    case RPSysProjectLocal::EArea_Germany: {
+    case RPSysProjectLocal::cLanguage_GE: {
         pBuffer[SEP1] = L'.';
         pBuffer[SEP2] = L'.';
         break;
@@ -203,9 +203,9 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
     }
     }
 
-    switch (locale) {
+    switch (language) {
     // YY/MM/DD
-    case RPSysProjectLocal::EArea_Japan: {
+    case RPSysProjectLocal::cLanguage_JP: {
         index = T1;
         break;
     }
@@ -228,15 +228,15 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
     pBuffer[index] = L'0' + (year % 100) / 10;
     pBuffer[++index] = L'0' + year % 10;
 
-    switch (locale) {
+    switch (language) {
     // YY/MM/DD
-    case RPSysProjectLocal::EArea_Japan: {
+    case RPSysProjectLocal::cLanguage_JP: {
         index = yearFigure + 1;
         break;
     }
 
     // MM/DD/YY
-    case RPSysProjectLocal::EArea_USA: {
+    case RPSysProjectLocal::cLanguage_US: {
         index = T1;
         break;
     }
@@ -251,15 +251,15 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
     pBuffer[index] = L'0' + month / 10;
     pBuffer[++index] = L'0' + month % 10;
 
-    switch (locale) {
+    switch (language) {
     // YY/MM/DD
-    case RPSysProjectLocal::EArea_Japan: {
+    case RPSysProjectLocal::cLanguage_JP: {
         index = yearFigure + T3 - SEP1;
         break;
     }
 
     // MM/DD/YY
-    case RPSysProjectLocal::EArea_USA: {
+    case RPSysProjectLocal::cLanguage_US: {
         index = T2;
         break;
     }
@@ -297,7 +297,7 @@ void RPSysStringUtility::GetStringHalfSizeTime(u32 hour, u32 min,
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
     RP_ASSERT(pProjectLocal != NULL);
 
-    RPSysProjectLocal::EArea locale = pProjectLocal->getLocale();
+    RPSysProjectLocal::ELanguage language = pProjectLocal->getLanguage();
 
     // Time string indices
     enum { HH = 0, HSEP = 2, MM = 3, MSEP = 5, PER = 6, END = 10 };
@@ -306,7 +306,7 @@ void RPSysStringUtility::GetStringHalfSizeTime(u32 hour, u32 min,
     pBuffer[MSEP] = L'\0';
     pBuffer[HSEP] = L':';
 
-    if (locale == RPSysProjectLocal::EArea_USA) {
+    if (language == RPSysProjectLocal::cLanguage_US) {
         pBuffer[MSEP] = L' ';
         pBuffer[END] = L'\0';
 
@@ -366,7 +366,7 @@ f32 RPSysStringUtility::GetFloat(const wchar_t* pStr) {
 }
 
 /**
- * @brief Changes decimal points in the specified string to match the locale
+ * @brief Changes decimal points in the specified string to match the language
  *
  * @param pStr Input string
  */
@@ -374,11 +374,11 @@ void RPSysStringUtility::ChangePoint(wchar_t* pStr) {
     RPSysProjectLocal* pProjectLocal = RP_GET_INSTANCE(RPSysProjectLocal);
     RP_ASSERT(pProjectLocal != NULL);
 
-    RPSysProjectLocal::EArea locale = pProjectLocal->getLocale();
+    RPSysProjectLocal::ELanguage language = pProjectLocal->getLanguage();
 
-    if (locale == RPSysProjectLocal::EArea_Japan ||
-        locale == RPSysProjectLocal::EArea_USA ||
-        locale == RPSysProjectLocal::EArea_England) {
+    if (language == RPSysProjectLocal::cLanguage_JP ||
+        language == RPSysProjectLocal::cLanguage_US ||
+        language == RPSysProjectLocal::cLanguage_EN) {
         return;
     }
 

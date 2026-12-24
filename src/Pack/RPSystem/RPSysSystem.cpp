@@ -135,26 +135,26 @@ void RPSysSystem::setupLocalSettings() {
 
     if (sysLanguage == SC_LANG_EN) {
         RP_GET_INSTANCE(RPSysProjectLocal)
-            ->setLocale(RPSysProjectLocal::EArea_USA);
+            ->setLanguage(RPSysProjectLocal::cLanguage_US);
         RP_GET_INSTANCE(RPSysProjectLocal)
-            ->setLanguage(RPSysProjectLocal::EArea_USA);
+            ->setSystemLanguage(RPSysProjectLocal::cLanguage_US);
     } else if (sysLanguage == SC_LANG_FR) {
         RP_GET_INSTANCE(RPSysProjectLocal)
-            ->setLocale(RPSysProjectLocal::EArea_USA);
+            ->setLanguage(RPSysProjectLocal::cLanguage_US);
         RP_GET_INSTANCE(RPSysProjectLocal)
-            ->setLanguage(RPSysProjectLocal::EArea_France);
+            ->setSystemLanguage(RPSysProjectLocal::cLanguage_FR);
     } else if (sysLanguage == SC_LANG_SP) {
         RP_GET_INSTANCE(RPSysProjectLocal)
-            ->setLocale(RPSysProjectLocal::EArea_USA);
+            ->setLanguage(RPSysProjectLocal::cLanguage_US);
         RP_GET_INSTANCE(RPSysProjectLocal)
-            ->setLanguage(RPSysProjectLocal::EArea_Spain);
+            ->setSystemLanguage(RPSysProjectLocal::cLanguage_SP);
     }
     //! Requires ifdef for non Americas versions
     else {
         RP_GET_INSTANCE(RPSysProjectLocal)
-            ->setLocale(RPSysProjectLocal::EArea_USA);
+            ->setLanguage(RPSysProjectLocal::cLanguage_US);
         RP_GET_INSTANCE(RPSysProjectLocal)
-            ->setLanguage(RPSysProjectLocal::EArea_USA);
+            ->setSystemLanguage(RPSysProjectLocal::cLanguage_US);
     }
 }
 
