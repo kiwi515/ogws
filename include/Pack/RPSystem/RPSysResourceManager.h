@@ -10,6 +10,13 @@
 
 #include <nw4r/ut.h>
 
+#if defined(PACK_NANDAPP)
+#include <revolution/CNT.h>
+typedef CNTHandle RPSysMultiHandle;
+#else
+typedef int RPSysMultiHandle;
+#endif
+
 //! @addtogroup rp_system
 //! @{
 
@@ -213,7 +220,7 @@ public:
      * @brief Gets the archive containing all message data
      */
     EGG::Archive* GetMessageArchive() const {
-        return mpMessageArchive;
+        return mpMsgArchive;
     }
 
     /**
@@ -227,28 +234,28 @@ public:
      * @brief Gets the archive containing static common assets for this pack
      */
     EGG::Archive* GetStaticCommonArchive() const {
-        return mpStaticCommonArchive;
+        return mpStaticCmnArchive;
     }
 
     /**
      * @brief Gets the archive containing static locale assets for this pack
      */
     EGG::Archive* GetStaticLocalArchive() const {
-        return mpStaticLocalArchive;
+        return mpStaticLclArchive;
     }
 
     /**
      * @brief Gets the archive containing static layout assets for this pack
      */
     EGG::Archive* GetStaticLayoutArchive() const {
-        return mpStaticLayoutArchive;
+        return mpStaticLytCmnArchive;
     }
 
     /**
      * @brief Gets the extra handle for opening files outside the DVD
      */
-    void* GetMultiHandle() {
-        return &mpMultiHandle;
+    RPSysMultiHandle* GetMultiHandle() {
+        return &mMultiHandle;
     }
 
 private:
@@ -320,21 +327,21 @@ private:
     nw4r::ut::List mResourceLists[EList_Max]; // at 0x4
 
     //! Work buffer for building filepaths
-    char* mpPathWork; // at 0x1C
+    char* mpFileNameBuffer; // at 0x1C
 
     //! Archive containing all kokeshi assets
     EGG::Archive* mpKokeshiArchive; // at 0x20
     //! Archive containing all message data
-    EGG::Archive* mpMessageArchive; // at 0x24
+    EGG::Archive* mpMsgArchive; // at 0x24
     //! Archive containing all font data
     EGG::Archive* mpFontArchive; // at 0x28
 
     //! Archive containing static common assets for this pack
-    EGG::Archive* mpStaticCommonArchive; // at 0x2C
+    EGG::Archive* mpStaticCmnArchive; // at 0x2C
     //! Archive containing static locale assets for this pack
-    EGG::Archive* mpStaticLocalArchive; // at 0x30
+    EGG::Archive* mpStaticLclArchive; // at 0x30
     //! Archive containing static layout assets for this pack
-    EGG::Archive* mpStaticLayoutArchive; // at 0x34
+    EGG::Archive* mpStaticLytCmnArchive; // at 0x34
 
 #if defined(PACK_SPORTS)
     //! Sports Pack Mii manager
@@ -342,7 +349,7 @@ private:
 #endif
 
     //! Extra handle for opening files outside the DVD
-    void* mpMultiHandle; // at 0x3C
+    RPSysMultiHandle mMultiHandle; // at 0x3C
 };
 
 //! @}
